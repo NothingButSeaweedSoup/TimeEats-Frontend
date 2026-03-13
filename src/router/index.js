@@ -1,0 +1,112 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '../stores/auth'
+import { autoValidateToken } from '../utils/tokenValidator'
+
+const routes = [
+    {
+        path: '/',
+        redirect: '/login'
+    },
+    {
+        path: '/login',
+        name: 'Login',
+        component: () => import('../views/auth/Login.vue'),
+        meta: { requiresAuth: false }
+    },
+    {
+        path: '/register',
+        name: 'Register',
+        component: () => import('../views/auth/Register.vue'),
+        meta: { requiresAuth: false }
+    },
+    {
+        path: '/create-shop',
+        name: 'CreateShop',
+        component: () => import('../views/shop/CreateShop.vue'),
+        meta: { requiresAuth: true }
+    },
+    {
+        path: '/add-shop',
+        name: 'AddShop',
+        component: () => import('../views/auth/AddShop.vue'),
+        meta: { requiresAuth: true }
+    },
+    {
+        path: '/dashboard',
+        name: 'Dashboard',
+        component: () => import('../views/Dashboard.vue'),
+        meta: { requiresAuth: true }
+    },
+    {
+        path: '/:pathMatch(.*)*',
+        redirect: '/'
+    }
+]
+
+const router = createRouter({
+    history: createWebHistory(),
+    routes
+})
+
+// 路由守卫
+router.beforeEach((to, from, next) => {
+    const authStore = useAuthStore()
+
+    // 页面加载时恢复认证状态
+    if (!authStore.isAuthenticated) {
+        authStore.loadUserFromStorage()
+    }
+
+    // 自动验证Token有效性（如果已登录）
+    if (authStore.isAuthenticated) {
+        const isValid = autoValidateToken()
+        // 如果Token无效，autoValidateToken会自动logout并跳转到登录页
+        if (!isValid) {
+            // Token已失效，停止后续路由逻辑
+            return
+        }
+    }
+
+    // 检查路由是否需要认证
+    if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+        // 需要认证但未登录，重定向到登录页
+        next('/login')
+    } else if ((to.path === '/login' || to.path === '/register') && authStore.isAuthenticated) {
+        // 已登录用户访问登录/注册页，根据用户状态重定向
+        if (authStore.user?.shopId) {
+            // 已有店铺，跳转到仪表板
+            next('/dashboard')
+        } else if (authStore.isOwner) {
+            // 店主无店铺，跳转到创建商铺页
+            next('/create-shop')
+        } else {
+            // 员工无店铺，跳转到添加商铺页
+            next('/add-shop')
+        }
+    } else if (to.path === '/create-shop' && !authStore.isOwner) {
+        // 非店主访问创建商铺页，重定向到添加商铺页
+        next('/add-shop')
+    } else if (to.path === '/create-shop' && authStore.user?.shopId) {
+        // 已有店铺的店主访问创建商铺页，重定向到仪表板
+        next('/dashboard')
+    } else if (to.path === '/add-shop' && authStore.isOwner) {
+        // 店主访问添加商铺页，重定向到创建商铺页
+        next('/create-shop')
+    } else if (to.path === '/add-shop' && authStore.user?.shopId) {
+        // 已有店铺的用户访问添加商铺页，重定向到仪表板
+        next('/dashboard')
+    } else if (to.path === '/dashboard' && authStore.isAuthenticated && !authStore.user?.shopId) {
+        // 已登录但无店铺的用户访问仪表板
+        if (authStore.isOwner) {
+            // 店主重定向到创建商铺页
+            next('/create-shop')
+        } else {
+            // 员工重定向到添加商铺页
+            next('/add-shop')
+        }
+    } else {
+        next()
+    }
+})
+
+export default router
