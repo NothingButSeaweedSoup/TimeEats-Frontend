@@ -52,22 +52,45 @@ export function getShopDetail(shopId) {
  * @returns {Promise}
  */
 export function updateShop(shopId, data) {
+    // 先更新基本信息
     return request({
         url: `/api/shops/${shopId}`,
         method: 'put',
-        data
+        data: {
+            shopName: data.shopName,
+            contactPerson: data.contactPerson,
+            province: data.province,
+            city: data.city,
+            district: data.district,
+            detailAddress: data.detailAddress,
+            address: data.address
+        }
+    }).then(async (result) => {
+        // 如果有经纬度，再更新位置
+        if (data.longitude && data.latitude) {
+            await request({
+                url: `/api/shops/${shopId}/location`,
+                method: 'put',
+                data: {
+                    longitude: data.longitude,
+                    latitude: data.latitude
+                }
+            })
+        }
+        return result
     })
 }
 
 /**
- * 更新用户所属商铺
+ * 更新用户所属商铺（员工加入商铺）
  * @param {number} shopId - 店铺ID
+ * @param {string} shopPhone - 店铺联系电话
  * @returns {Promise}
  */
-export function updateUserShop(shopId) {
+export function updateUserShop(shopId, shopPhone) {
     return request({
         url: '/api/auth/join-shop',
         method: 'post',
-        data: { shopId }
+        data: { shopId, shopPhone }
     })
 }

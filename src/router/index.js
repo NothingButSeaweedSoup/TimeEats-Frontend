@@ -35,7 +35,63 @@ const routes = [
         path: '/dashboard',
         name: 'Dashboard',
         component: () => import('../views/Dashboard.vue'),
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true },
+        children: [
+            {
+                path: '',
+                name: 'DashboardHome',
+                component: () => import('../views/dashboard/Home.vue')
+            },
+            {
+                path: 'shop-info',
+                name: 'DashboardShopInfo',
+                component: () => import('../views/dashboard/ShopInfo.vue')
+            },
+            {
+                path: 'shop-info-update',
+                name: 'DashboardShopInfoUpdate',
+                component: () => import('../views/dashboard/ShopInfoUpdate.vue'),
+                meta: { requiresOwner: true }
+            },
+            {
+                path: 'employee-management',
+                name: 'DashboardEmployeeManagement',
+                component: () => import('../views/dashboard/EmployeeManagement.vue'),
+                meta: { requiresOwner: true }
+            },
+            {
+                path: 'shop-delete',
+                name: 'DashboardShopDelete',
+                component: () => import('../views/dashboard/ShopDelete.vue'),
+                meta: { requiresOwner: true }
+            },
+            {
+                path: 'add-product',
+                name: 'DashboardAddProduct',
+                component: () => import('../views/dashboard/AddProduct.vue'),
+                meta: { requiresOwner: true }
+            },
+            {
+                path: 'products',
+                name: 'DashboardProducts',
+                component: () => import('../views/dashboard/ProductManagement.vue')
+            },
+            {
+                path: 'suppliers',
+                name: 'DashboardSuppliers',
+                component: () => import('../views/dashboard/Suppliers.vue')
+            },
+            {
+                path: 'goods-supply',
+                name: 'DashboardGoodsSupply',
+                component: () => import('../views/dashboard/GoodsSupply.vue')
+            },
+            {
+                path: 'procurement-records',
+                name: 'DashboardProcurementRecords',
+                component: () => import('../views/dashboard/ProcurementRecords.vue')
+            }
+        ]
     },
     {
         path: '/:pathMatch(.*)*',
@@ -71,6 +127,9 @@ router.beforeEach((to, from, next) => {
     if (to.meta.requiresAuth && !authStore.isAuthenticated) {
         // 需要认证但未登录，重定向到登录页
         next('/login')
+    } else if (to.meta.requiresOwner && !authStore.isOwner) {
+        // 需要店主权限但不是店主，重定向到仪表板
+        next('/dashboard')
     } else if ((to.path === '/login' || to.path === '/register') && authStore.isAuthenticated) {
         // 已登录用户访问登录/注册页，根据用户状态重定向
         if (authStore.user?.shopId) {

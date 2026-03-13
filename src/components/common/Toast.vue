@@ -12,7 +12,7 @@
         v-if="visible"
         class="fixed top-4 right-4 z-50 max-w-sm w-full"
         role="alert"
-        :aria-live="type === 'error' ? 'assertive' : 'polite'"
+        :aria-live="currentType === 'error' ? 'assertive' : 'polite'"
       >
         <div
           class="flex items-center p-4 rounded-lg shadow-lg"
@@ -23,7 +23,7 @@
           </div>
           <div class="ml-3 flex-1">
             <p class="text-sm font-medium" :class="textClasses">
-              {{ message }}
+              {{ currentMessage }}
             </p>
           </div>
           <button
@@ -54,7 +54,7 @@ import {
 const props = defineProps({
   message: {
     type: String,
-    required: true
+    default: ''
   },
   type: {
     type: String,
@@ -74,7 +74,28 @@ const props = defineProps({
 const emit = defineEmits(['close'])
 
 const visible = ref(false)
+const currentMessage = ref(props.message)
+const currentType = ref(props.type)
 let timer = null
+
+// 暴露show方法供父组件调用
+const show = (message, type = 'info', duration = 3000) => {
+  currentMessage.value = message
+  currentType.value = type
+  visible.value = true
+  
+  if (timer) {
+    clearTimeout(timer)
+  }
+  
+  if (duration > 0) {
+    timer = setTimeout(() => {
+      close()
+    }, duration)
+  }
+}
+
+defineExpose({ show })
 
 const iconComponent = computed(() => {
   const icons = {
@@ -83,7 +104,7 @@ const iconComponent = computed(() => {
     info: InformationCircleIcon,
     warning: ExclamationTriangleIcon
   }
-  return icons[props.type]
+  return icons[currentType.value]
 })
 
 const bgClasses = computed(() => {
@@ -93,7 +114,7 @@ const bgClasses = computed(() => {
     info: 'bg-blue-50 border border-blue-200',
     warning: 'bg-yellow-50 border border-yellow-200'
   }
-  return classes[props.type]
+  return classes[currentType.value]
 })
 
 const iconClasses = computed(() => {
@@ -103,7 +124,7 @@ const iconClasses = computed(() => {
     info: 'text-blue-500',
     warning: 'text-yellow-500'
   }
-  return classes[props.type]
+  return classes[currentType.value]
 })
 
 const textClasses = computed(() => {
@@ -113,7 +134,7 @@ const textClasses = computed(() => {
     info: 'text-blue-800',
     warning: 'text-yellow-800'
   }
-  return classes[props.type]
+  return classes[currentType.value]
 })
 
 const buttonClasses = computed(() => {
@@ -123,7 +144,7 @@ const buttonClasses = computed(() => {
     info: 'text-blue-500 hover:bg-blue-100 focus:ring-blue-500',
     warning: 'text-yellow-500 hover:bg-yellow-100 focus:ring-yellow-500'
   }
-  return classes[props.type]
+  return classes[currentType.value]
 })
 
 const close = () => {
@@ -137,6 +158,8 @@ const close = () => {
 
 watch(() => props.show, (newVal) => {
   if (newVal) {
+    currentMessage.value = props.message
+    currentType.value = props.type
     visible.value = true
     if (props.duration > 0) {
       timer = setTimeout(() => {
@@ -150,6 +173,8 @@ watch(() => props.show, (newVal) => {
 
 onMounted(() => {
   if (props.show) {
+    currentMessage.value = props.message
+    currentType.value = props.type
     visible.value = true
     if (props.duration > 0) {
       timer = setTimeout(() => {

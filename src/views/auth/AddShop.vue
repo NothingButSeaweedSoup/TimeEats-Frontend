@@ -36,13 +36,32 @@
               placeholder="请输入您要加入的商铺ID"
               :error="errors.shopId"
               :required="true"
+              :disabled="shopInfo !== null"
               @blur="validateShopId"
             />
 
+            <!-- 商铺联系电话输入（查询成功后显示） -->
+            <BaseInput
+              v-if="shopInfo"
+              v-model="form.shopPhone"
+              type="tel"
+              label="商铺联系电话"
+              placeholder="请输入商铺联系电话以验证身份"
+              :error="errors.shopPhone"
+              :required="true"
+              @blur="validateShopPhone"
+            />
+
             <!-- 提示信息 -->
-            <div class="p-4 bg-blue-50 rounded-lg border border-blue-200">
+            <div v-if="!shopInfo" class="p-4 bg-blue-50 rounded-lg border border-blue-200">
               <p class="text-sm text-blue-800">
                 请向您的店主询问商铺ID，输入后点击查询确认商铺信息。
+              </p>
+            </div>
+
+            <div v-if="shopInfo" class="p-4 bg-amber-50 rounded-lg border border-amber-200">
+              <p class="text-sm text-amber-800">
+                请输入商铺联系电话以验证您的身份，确保您是该商铺的员工。
               </p>
             </div>
 
@@ -50,6 +69,7 @@
             <div class="space-y-3">
               <!-- 查询按钮 -->
               <BaseButton
+                v-if="!shopInfo"
                 @click="handleSearch"
                 variant="secondary"
                 size="lg"
@@ -60,13 +80,25 @@
                 {{ searching ? '查询中...' : '查询商铺信息' }}
               </BaseButton>
 
+              <!-- 重新查询按钮 -->
+              <BaseButton
+                v-if="shopInfo"
+                @click="handleReset"
+                variant="secondary"
+                size="lg"
+                class="w-full"
+              >
+                重新查询
+              </BaseButton>
+
               <!-- 加入按钮 -->
               <BaseButton
+                v-if="shopInfo"
                 @click="handleConfirm"
                 variant="primary"
                 size="lg"
                 :loading="loading"
-                :disabled="loading || !shopInfo"
+                :disabled="loading"
                 class="w-full"
               >
                 {{ loading ? '加入中...' : '确认加入商铺' }}
@@ -162,11 +194,13 @@ const authStore = useAuthStore()
 const shopInfo = ref(null)
 
 const form = reactive({
-  shopId: ''
+  shopId: '',
+  shopPhone: ''
 })
 
 const errors = reactive({
-  shopId: ''
+  shopId: '',
+  shopPhone: ''
 })
 
 const searching = ref(false)
@@ -186,10 +220,25 @@ const validateShopId = () => {
   }
 }
 
+// 验证商铺联系电话
+const validateShopPhone = () => {
+  errors.shopPhone = getRequiredError(form.shopPhone, '商铺联系电话')
+  if (!errors.shopPhone && !/^1[3-9]\d{9}$/.test(form.shopPhone)) {
+    errors.shopPhone = '请输入有效的11位手机号'
+  }
+}
+
 // 验证整个表单
 const validateForm = () => {
   validateShopId()
   return !errors.shopId
+}
+
+// 验证加入表单（包括电话）
+const validateJoinForm = () => {
+  validateShopId()
+  validateShopPhone()
+  return !errors.shopId && !errors.shopPhone
 }
 
 // 显示Toast消息
@@ -218,7 +267,7 @@ const handleSearch = async () => {
       
       if (shop) {
         shopInfo.value = shop
-        showToast('查询成功，请确认商铺信息', 'success')
+        showToast('查询成功，请输入商铺联系电话', 'success')
       } else {
         showToast('未找到该商铺，请检查商铺ID是否正确', 'error')
       }
@@ -233,6 +282,15 @@ const handleSearch = async () => {
   }
 }
 
+// 重置查询
+const handleReset = () => {
+  shopInfo.value = null
+  form.shopId = ''
+  form.shopPhone = ''
+  errors.shopId = ''
+  errors.shopPhone = ''
+}
+
 // 确认加入商铺
 const handleConfirm = async () => {
   if (!shopInfo.value) {
@@ -240,11 +298,15 @@ const handleConfirm = async () => {
     return
   }
 
+  if (!validateJoinForm()) {
+    return
+  }
+
   loading.value = true
 
   try {
-    // 调用API更新用户的shopId
-    const result = await updateUserShop(Number(form.shopId))
+    // 调用API加入商铺，传递shopId和shopPhone
+    const result = await updateUserShop(Number(form.shopId), form.shopPhone)
     
     if (result.code === 200) {
       // 更新本地用户信息

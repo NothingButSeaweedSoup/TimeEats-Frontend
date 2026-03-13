@@ -1,6 +1,16 @@
 <template>
   <div class="min-h-screen flex items-center justify-center bg-background px-4 py-12">
-    <div class="w-full max-w-md">
+    <!-- 检查 Token 加载状态 -->
+    <div v-if="checking" class="text-center">
+      <div class="flex justify-center mb-4">
+        <img src="/Logo_Cyan.png" alt="适时而食" class="w-20 h-20 animate-pulse" />
+      </div>
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-600 mx-auto mb-4"></div>
+      <p class="text-slate-600">正在验证登录状态...</p>
+    </div>
+
+    <!-- 登录表单 -->
+    <div v-else class="w-full max-w-md">
       <!-- Logo和标题 -->
       <div class="text-center mb-8">
         <div class="flex justify-center mb-4">
@@ -76,13 +86,14 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../../stores/auth'
 import BaseInput from '../../components/common/BaseInput.vue'
 import BaseButton from '../../components/common/BaseButton.vue'
 import Toast from '../../components/common/Toast.vue'
 import { getPhoneError, getPasswordError } from '../../utils/validators'
+import { validateToken } from '../../utils/tokenValidator'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -98,6 +109,7 @@ const errors = reactive({
 })
 
 const loading = ref(false)
+const checking = ref(true) // 检查 token 状态
 
 const toast = reactive({
   show: false,
@@ -127,6 +139,49 @@ const showToast = (message, type = 'info') => {
   toast.message = message
   toast.type = type
   toast.show = true
+}
+
+// 检查现有 token 并自动登录
+const checkExistingToken = async () => {
+  checking.value = true
+  
+  try {
+    // 从 localStorage 恢复认证状态
+    authStore.loadUserFromStorage()
+    
+    const token = authStore.token
+    const user = authStore.user
+    
+    // 如果有 token 且有效
+    if (token && validateToken(token) && user) {
+      console.log('Found valid token, auto-redirecting...')
+      
+      // 根据用户状态决定跳转目标
+      let targetRoute = '/dashboard'
+      
+      if (!user.shopId) {
+        // 没有店铺
+        if (user.isOwner) {
+          targetRoute = '/create-shop'
+        } else {
+          targetRoute = '/add-shop'
+        }
+      }
+      
+      // 自动跳转
+      await router.push(targetRoute)
+    } else {
+      // token 无效或不存在，清理状态
+      if (token) {
+        console.log('Token is invalid or expired, clearing...')
+        authStore.logout()
+      }
+    }
+  } catch (error) {
+    console.error('Error checking token:', error)
+  } finally {
+    checking.value = false
+  }
 }
 
 // 处理表单提交
@@ -175,4 +230,9 @@ const handleSubmit = async () => {
 const goToRegister = () => {
   router.push('/register')
 }
+
+// 页面加载时检查 token
+onMounted(() => {
+  checkExistingToken()
+})
 </script>
