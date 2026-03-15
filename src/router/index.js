@@ -120,6 +120,11 @@ const routes = [
                 path: 'monthly-expense-list',
                 name: 'DashboardMonthlyExpenseList',
                 component: () => import('../views/dashboard/MonthlyExpenseList.vue')
+            },
+            {
+                path: 'data-analysis',
+                name: 'DashboardDataAnalysis',
+                component: () => import('../views/dashboard/DataAnalysis.vue')
             }
         ]
     },

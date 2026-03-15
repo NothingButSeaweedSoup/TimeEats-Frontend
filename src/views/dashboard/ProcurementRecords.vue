@@ -33,13 +33,13 @@
           共 <b class="text-slate-700">{{ purchases.length }}</b> 条，
           合计 <b class="text-cyan-600">¥{{ totalAmount }}</b>
         </span>
-        <el-button v-if="authStore.isOwner" type="primary" style="flex-shrink: 0" @click="openAddDialog">
+        <el-button type="primary" style="flex-shrink: 0" @click="openAddDialog">
           <el-icon class="mr-1"><Plus /></el-icon>新增进货
         </el-button>
-        <el-button v-if="authStore.isOwner" style="flex-shrink: 0" @click="openBatchDialog">
+        <el-button style="flex-shrink: 0" @click="openBatchDialog">
           <el-icon class="mr-1"><DocumentAdd /></el-icon>批量录入
         </el-button>
-        <el-button v-if="authStore.isOwner" type="warning" style="flex-shrink: 0" @click="openOcrDialog">
+        <el-button type="warning" style="flex-shrink: 0" @click="openOcrDialog">
           <el-icon class="mr-1"><Camera /></el-icon>图片识别
         </el-button>
       </div>
@@ -71,7 +71,7 @@
         <el-table-column prop="remark" label="备注" show-overflow-tooltip>
           <template #default="{ row }">{{ row.remark || '-' }}</template>
         </el-table-column>
-        <el-table-column v-if="authStore.isOwner" label="操作" width="160" fixed="right">
+        <el-table-column label="操作" width="160" fixed="right">
           <template #default="{ row }">
             <el-button size="small" type="primary" @click="openEditDialog(row)">修改</el-button>
             <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
@@ -170,7 +170,7 @@
     <el-dialog v-model="showOcrDialog" title="图片识别导入进货记录" width="760px" :close-on-click-modal="false">
 
       <!-- Step 1: 上传图片 + 选日期 -->
-      <div v-if="ocrStep === 1">
+      <div v-if="ocrStep === 1 && !ocrLoading">
         <el-form label-width="90px" label-position="left">
           <el-form-item label="采购日期">
             <el-date-picker
@@ -201,6 +201,13 @@
           </el-form-item>
         </el-form>
       </div>
+
+      <!-- AI 识别中 -->
+      <AiLoading
+        v-if="ocrLoading"
+        title="AI 正在识别图片"
+        subtitle="通常需要 10～20 秒，请耐心等待"
+      />
 
       <!-- Step 2: 识别结果预览 + 编辑 -->
       <div v-if="ocrStep === 2">
@@ -245,7 +252,7 @@
 
       <template #footer>
         <!-- Step 1 footer -->
-        <template v-if="ocrStep === 1">
+        <template v-if="ocrStep === 1 && !ocrLoading">
           <el-button @click="showOcrDialog = false">取消</el-button>
           <el-button type="primary" :loading="ocrLoading" :disabled="!ocrFile || !ocrDate" @click="handleOcrRecognize">
             开始识别
@@ -275,6 +282,7 @@ import {
   createPurchase, createPurchaseBatch, updatePurchase, deletePurchase
 } from '../../api/purchase'
 import request from '../../utils/request'
+import AiLoading from '../../components/common/AiLoading.vue'
 
 const authStore = useAuthStore()
 const loading = ref(false)

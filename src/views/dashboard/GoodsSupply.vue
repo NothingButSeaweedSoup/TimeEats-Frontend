@@ -21,7 +21,7 @@
         </el-input>
         <el-button type="primary" @click="handleSearch">搜索</el-button>
         <div class="flex-1" />
-        <el-button v-if="authStore.isOwner" type="primary" @click="openAddDialog">
+        <el-button type="primary" @click="openAddDialog">
           <el-icon class="mr-1"><Plus /></el-icon>添加货物
         </el-button>
       </div>
@@ -41,7 +41,7 @@
         <el-table-column label="供应商">
           <template #default="{ row }">{{ getSupplierName(row.supplierId) }}</template>
         </el-table-column>
-        <el-table-column v-if="authStore.isOwner" label="操作" width="180">
+        <el-table-column label="操作" width="180">
           <template #default="{ row }">
             <el-button size="small" type="primary" @click="openEditDialog(row)">修改</el-button>
             <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>

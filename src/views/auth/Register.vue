@@ -8,7 +8,7 @@
       <div class="flex flex-col items-center gap-2 mb-8">
         <img src="/Logo_Cyan.png" alt="适时而食" style="width:64px;height:64px;object-fit:contain" />
         <h1 style="color:#0f172a;font-size:1.5rem;font-weight:700;margin:0">适时而食</h1>
-        <p style="color:#94a3b8;font-size:0.8rem;margin:0">餐饮店数据管理系统</p>
+        <p style="color:#94a3b8;font-size:0.8rem;margin:0">餐饮数据分析平台</p>
       </div>
 
       <h2 style="color:#1e293b;font-size:1.1rem;font-weight:600;margin-bottom:1.5rem">创建账号</h2>

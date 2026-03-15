@@ -129,15 +129,16 @@ const menuItems = computed(() => {
   items.push({
     key: 'monthly-expense', label: '月度支出',
     children: [
-      { key: 'monthly-expense-record', label: '本月消耗', route: '/dashboard/monthly-expense-record' },
-      { key: 'monthly-expense-history', label: '历史月度消耗', route: '/dashboard/monthly-expense-history' },
-      { key: 'monthly-expense-list', label: '月度消耗记录', route: '/dashboard/monthly-expense-list' }
+      { key: 'monthly-expense-record', label: '本月支出', route: '/dashboard/monthly-expense-record' },
+      { key: 'monthly-expense-history', label: '历史月度支出', route: '/dashboard/monthly-expense-history' },
+      { key: 'monthly-expense-list', label: '月度支出记录', route: '/dashboard/monthly-expense-list' }
     ]
   })
 
   items.push(
-    { key: 'function3', label: '功能3', children: [{ key: 'func3-1', label: '子功能3-1' }, { key: 'func3-2', label: '子功能3-2' }] },
-    { key: 'function4', label: '功能4', children: [{ key: 'func4-1', label: '子功能4-1' }, { key: 'func4-2', label: '子功能4-2' }] }
+    { key: 'data-analysis', label: '数据分析', children: [
+      { key: 'data-analysis-main', label: '数据分析', route: '/dashboard/data-analysis' }
+    ]}
   )
 
   return items

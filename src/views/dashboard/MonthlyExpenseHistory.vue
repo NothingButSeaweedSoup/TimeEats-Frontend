@@ -1,6 +1,6 @@
 <template>
   <div class="page-container">
-    <div class="page-header">历史月度消耗</div>
+    <div class="page-header">历史月度支出</div>
 
     <el-card shadow="never">
       <div class="flex items-center justify-between mb-3">
@@ -97,7 +97,7 @@ const handleSubmit = async () => {
     if (exists) {
       try {
         await ElMessageBox.confirm(
-          `${form.value.expenseMonth} 已有消耗记录（总支出 ¥${existingRecord.totalExpense ?? '-'}），是否覆盖更新？`,
+          `${form.value.expenseMonth} 已有支出记录（总支出 ¥${existingRecord.totalExpense ?? '-'}），是否覆盖更新？`,
           '记录已存在', { confirmButtonText: '覆盖更新', cancelButtonText: '取消', type: 'warning' }
         )
       } catch { submitting.value = false; return }

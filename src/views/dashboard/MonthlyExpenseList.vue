@@ -1,6 +1,6 @@
 <template>
   <div class="page-container" style="max-width: 1300px">
-    <div class="page-header">月度消耗记录</div>
+    <div class="page-header">月度支出记录</div>
 
     <!-- 筛选栏 -->
     <el-card shadow="never" class="mb-4">
@@ -62,7 +62,7 @@
     </el-card>
 
     <!-- 修改对话框 -->
-    <el-dialog v-model="showEdit" title="修改月度消耗记录" width="600px" :close-on-click-modal="false">
+    <el-dialog v-model="showEdit" title="修改月度支出记录" width="600px" :close-on-click-modal="false">
       <el-form :model="editForm" label-width="90px" label-position="left">
         <el-form-item label="月份">
           <span class="text-slate-700 font-medium">{{ editForm.expenseMonth }}</span>
@@ -182,7 +182,7 @@ const handleUpdate = async () => {
 
 const handleDelete = async (row) => {
   try {
-    await ElMessageBox.confirm(`确定删除 ${row.expenseMonth} 的消耗记录吗？`, '确认删除', {
+    await ElMessageBox.confirm(`确定删除 ${row.expenseMonth} 的支出记录吗？`, '确认删除', {
       confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning'
     })
     const result = await deleteMonthlyExpense(authStore.user.shopId, row.expenseMonth)

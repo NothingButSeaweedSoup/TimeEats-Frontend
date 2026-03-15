@@ -1,6 +1,6 @@
 <template>
   <div class="page-container">
-    <div class="page-header">本月消耗</div>
+    <div class="page-header">本月支出</div>
 
     <el-card shadow="never">
       <div class="flex items-center justify-between mb-4">
@@ -9,7 +9,7 @@
           <span class="text-sm font-semibold text-slate-700">{{ thisMonth }}</span>
         </div>
         <div class="flex gap-2">
-          <el-button v-if="!record" type="primary" :loading="submitting" @click="handleSubmit">提交本月消耗</el-button>
+          <el-button v-if="!record" type="primary" :loading="submitting" @click="handleSubmit">提交本月支出</el-button>
           <template v-else>
             <el-button type="primary" :loading="submitting" @click="handleSubmit">更新记录</el-button>
             <el-button type="danger" plain @click="handleDelete">删除记录</el-button>
@@ -136,7 +136,7 @@ const handleSubmit = async () => {
 
 const handleDelete = async () => {
   try {
-    await ElMessageBox.confirm('确定删除本月消耗记录吗？', '确认删除', {
+    await ElMessageBox.confirm('确定删除本月支出记录吗？', '确认删除', {
       confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning'
     })
     const result = await deleteMonthlyExpense(authStore.user.shopId, thisMonth)
