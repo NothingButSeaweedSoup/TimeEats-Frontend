@@ -1,91 +1,42 @@
 <template>
-  <div class="p-6 overflow-auto">
-    <div class="max-w-4xl mx-auto">
-      <!-- 页面标题 -->
-      <div class="mb-6">
-        <h1 class="text-3xl font-bold text-slate-800">商铺信息更新</h1>
-        <p class="text-slate-600 mt-2">更新您的商铺基本信息和位置</p>
-      </div>
+  <div class="page-container">
+    <h1 class="page-title">商铺信息更新</h1>
+    <p class="page-sub">更新您的商铺基本信息和位置</p>
 
-      <!-- 表单卡片 -->
-      <div class="bg-white rounded-2xl shadow-lg p-8 border border-slate-200">
-        <form @submit.prevent="handleSubmit" class="space-y-6">
-          <!-- 店铺名称 -->
-          <BaseInput
-            v-model="form.shopName"
-            type="text"
-            label="店铺名称"
-            placeholder="请输入店铺名称"
-            :error="errors.shopName"
-            :required="true"
-            @blur="validateShopName"
-          />
+    <el-card shadow="never" class="form-card">
+      <el-form :model="form" :rules="rules" ref="formRef" label-position="top" @submit.prevent="handleSubmit">
 
-          <!-- 联系人 -->
-          <BaseInput
-            v-model="form.contactPerson"
-            type="text"
-            label="联系人"
-            placeholder="请输入联系人姓名"
-            :error="errors.contactPerson"
-            :required="true"
-            @blur="validateContactPerson"
-          />
+        <el-form-item label="店铺名称" prop="shopName">
+          <el-input v-model="form.shopName" placeholder="请输入店铺名称" size="large" />
+        </el-form-item>
 
-          <!-- 联系电话（只读，显示当前用户手机号） -->
-          <BaseInput
-            :model-value="authStore.user?.phone"
-            type="tel"
-            label="联系电话"
-            :disabled="true"
-            :required="true"
-          />
+        <el-form-item label="联系人" prop="contactPerson">
+          <el-input v-model="form.contactPerson" placeholder="请输入联系人姓名" size="large" />
+        </el-form-item>
 
-          <!-- 地图选点 -->
-          <div class="space-y-2">
-            <label class="block text-sm font-medium text-gray-700">
-              店铺位置
-              <span class="text-red-500">*</span>
-            </label>
-            <MapPicker
-              :initial-location="initialLocation"
-              @location-selected="handleLocationSelected"
-            />
-            <p v-if="errors.location" class="text-sm text-red-500">{{ errors.location }}</p>
-          </div>
+        <el-form-item label="联系电话">
+          <el-input :model-value="authStore.user?.phone" disabled size="large" />
+        </el-form-item>
 
-          <!-- 地址补充说明 -->
-          <BaseInput
-            v-model="form.address"
-            type="text"
-            label="地址补充说明"
-            placeholder="如门牌号、楼层等详细信息"
-          />
+        <el-form-item label="店铺位置" :error="errors.location">
+          <MapPicker :initial-location="initialLocation" @location-selected="handleLocationSelected" />
+        </el-form-item>
 
-          <!-- 按钮组 -->
-          <div class="flex space-x-4 pt-4">
-            <BaseButton
-              type="submit"
-              variant="primary"
-              size="lg"
-              :loading="loading"
-              :disabled="loading"
-              class="flex-1"
-            >
-              {{ loading ? '保存中...' : '保存更新' }}
-            </BaseButton>
-          </div>
-        </form>
-      </div>
-    </div>
+        <el-form-item label="地址补充说明">
+          <el-input v-model="form.address" placeholder="如门牌号、楼层等详细信息" size="large" />
+        </el-form-item>
 
-    <!-- Toast消息 -->
-    <Toast
-      :show="toast.show"
-      :message="toast.message"
-      :type="toast.type"
-      @close="toast.show = false"
-    />
+        <el-form-item>
+          <el-button
+            type="primary" size="large" style="width:100%;background:linear-gradient(135deg,#0891b2,#06b6d4);border:none"
+            :loading="loading" @click="handleSubmit"
+          >
+            {{ loading ? '保存中...' : '保存更新' }}
+          </el-button>
+        </el-form-item>
+
+      </el-form>
+    </el-card>
   </div>
 </template>
 
@@ -93,177 +44,75 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../../stores/auth'
-import BaseInput from '../../components/common/BaseInput.vue'
-import BaseButton from '../../components/common/BaseButton.vue'
 import MapPicker from '../../components/common/MapPicker.vue'
-import Toast from '../../components/common/Toast.vue'
+import { ElMessage } from 'element-plus'
 import { getShopDetail, updateShop } from '../../api/shop'
 import { getRequiredError } from '../../utils/validators'
 
 const router = useRouter()
 const authStore = useAuthStore()
-
-const form = reactive({
-  shopName: '',
-  contactPerson: '',
-  province: '',
-  city: '',
-  district: '',
-  detailAddress: '',
-  address: '',
-  longitude: null,
-  latitude: null
-})
-
+const formRef = ref(null)
+const loading = ref(false)
 const initialLocation = ref(null)
 
-const errors = reactive({
-  shopName: '',
-  contactPerson: '',
-  location: ''
+const form = reactive({
+  shopName: '', contactPerson: '',
+  province: '', city: '', district: '',
+  detailAddress: '', address: '',
+  longitude: null, latitude: null
 })
 
-const loading = ref(false)
+const errors = reactive({ location: '' })
 
-const toast = reactive({
-  show: false,
-  message: '',
-  type: 'info'
-})
-
-// 验证店铺名称
-const validateShopName = () => {
-  errors.shopName = getRequiredError(form.shopName, '店铺名称')
-  if (!errors.shopName && form.shopName.length > 30) {
-    errors.shopName = '店铺名称长度不能超过30位'
-  }
+const rules = {
+  shopName: [{ validator: (_, v, cb) => { const e = getRequiredError(v, '店铺名称') || (v.length > 30 ? '不能超过30位' : ''); e ? cb(e) : cb() }, trigger: 'blur' }],
+  contactPerson: [{ validator: (_, v, cb) => { const e = getRequiredError(v, '联系人') || (v.length > 30 ? '不能超过30位' : ''); e ? cb(e) : cb() }, trigger: 'blur' }]
 }
 
-// 验证联系人
-const validateContactPerson = () => {
-  errors.contactPerson = getRequiredError(form.contactPerson, '联系人')
-  if (!errors.contactPerson && form.contactPerson.length > 30) {
-    errors.contactPerson = '联系人姓名长度不能超过30位'
-  }
-}
-
-// 验证位置
-const validateLocation = () => {
-  if (!form.longitude || !form.latitude) {
-    errors.location = '请在地图上选择店铺位置'
-    return false
-  }
-  errors.location = ''
-  return true
-}
-
-// 验证整个表单
-const validateForm = () => {
-  validateShopName()
-  validateContactPerson()
-  validateLocation()
-  return !errors.shopName && !errors.contactPerson && !errors.location
-}
-
-// 显示Toast消息
-const showToast = (message, type = 'info') => {
-  toast.message = message
-  toast.type = type
-  toast.show = true
-}
-
-// 处理地图选点
-const handleLocationSelected = (location) => {
-  form.province = location.province
-  form.city = location.city
-  form.district = location.district
-  form.detailAddress = location.detailAddress
-  form.longitude = location.longitude
-  form.latitude = location.latitude
+const handleLocationSelected = (loc) => {
+  form.province = loc.province; form.city = loc.city
+  form.district = loc.district; form.detailAddress = loc.detailAddress
+  form.longitude = loc.longitude; form.latitude = loc.latitude
   errors.location = ''
 }
 
-// 加载店铺信息
 const loadShopInfo = async () => {
-  if (!authStore.user?.shopId) {
-    showToast('未找到店铺信息', 'error')
-    router.push('/dashboard')
-    return
-  }
-
+  if (!authStore.user?.shopId) { ElMessage.error('未找到店铺信息'); router.push('/dashboard'); return }
   try {
     const result = await getShopDetail(authStore.user.shopId)
     if (result.code === 200) {
-      const shop = result.data
-      form.shopName = shop.shopName || ''
-      form.contactPerson = shop.contactPerson || ''
-      form.province = shop.province || ''
-      form.city = shop.city || ''
-      form.district = shop.district || ''
-      form.detailAddress = shop.detailAddress || ''
-      form.address = shop.address || ''
-      form.longitude = shop.longitude
-      form.latitude = shop.latitude
-
-      // 设置地图初始位置
-      if (shop.longitude && shop.latitude) {
-        initialLocation.value = {
-          longitude: shop.longitude,
-          latitude: shop.latitude,
-          address: `${shop.province}${shop.city}${shop.district}${shop.detailAddress}`
-        }
-      }
-    } else {
-      showToast('加载店铺信息失败', 'error')
+      const s = result.data
+      Object.assign(form, { shopName: s.shopName || '', contactPerson: s.contactPerson || '', province: s.province || '', city: s.city || '', district: s.district || '', detailAddress: s.detailAddress || '', address: s.address || '', longitude: s.longitude, latitude: s.latitude })
+      if (s.longitude && s.latitude) initialLocation.value = { longitude: s.longitude, latitude: s.latitude, address: `${s.province}${s.city}${s.district}${s.detailAddress}` }
     }
-  } catch (error) {
-    console.error('加载店铺信息失败:', error)
-    showToast('加载店铺信息失败', 'error')
-  }
+  } catch (e) { ElMessage.error('加载失败') }
 }
 
-// 处理表单提交
 const handleSubmit = async () => {
-  if (!validateForm()) {
-    return
-  }
-
+  const valid = await formRef.value?.validate().catch(() => false)
+  if (!valid) return
+  if (!form.longitude || !form.latitude) { errors.location = '请在地图上选择店铺位置'; return }
   loading.value = true
-
   try {
-    const result = await updateShop(authStore.user.shopId, {
-      shopName: form.shopName,
-      contactPerson: form.contactPerson,
-      province: form.province,
-      city: form.city,
-      district: form.district,
-      detailAddress: form.detailAddress,
-      address: form.address,
-      longitude: form.longitude,
-      latitude: form.latitude
-    })
-
-    if (result.code === 200) {
-      showToast('商铺信息更新成功', 'success')
-    } else {
-      showToast(result.message || '更新失败', 'error')
-    }
-  } catch (error) {
-    console.error('更新失败:', error)
-    showToast(error.message || '更新失败，请稍后重试', 'error')
+    const result = await updateShop(authStore.user.shopId, { ...form })
+    if (result.code === 200) ElMessage.success('商铺信息更新成功')
+    else ElMessage.error(result.message || '更新失败')
+  } catch (e) {
+    ElMessage.error(e.message || '更新失败')
   } finally {
     loading.value = false
   }
 }
 
 onMounted(() => {
-  // 检查是否为店主
-  if (!authStore.isOwner) {
-    showToast('只有店主可以更新商铺信息', 'error')
-    router.push('/dashboard')
-    return
-  }
-
+  if (!authStore.isOwner) { ElMessage.error('只有店主可以更新商铺信息'); router.push('/dashboard'); return }
   loadShopInfo()
 })
 </script>
+
+<style scoped>
+.page-container { padding: 2rem; max-width: 680px; margin: 0 auto; }
+.page-title { font-size: 1.25rem; font-weight: 600; color: #0f172a; margin-bottom: 0.25rem; }
+.page-sub { font-size: 0.875rem; color: #94a3b8; margin-bottom: 1.5rem; }
+.form-card { border: 1px solid #e2e8f0 !important; border-radius: 0.875rem !important; }
+</style>

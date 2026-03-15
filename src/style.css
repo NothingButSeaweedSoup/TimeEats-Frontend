@@ -16,3 +16,157 @@ body {
   color: var(--color-text);
   background-color: var(--color-background);
 }
+
+/* ===== Auth Pages ===== */
+.auth-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0a1628 0%, #0d2040 50%, #0a2a52 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-page::before,
+.auth-page::after {
+  display: none;
+}
+
+.auth-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.15);
+  border-radius: 1.25rem;
+  padding: 2.5rem;
+  width: 100%;
+  max-width: 420px;
+  position: relative;
+  z-index: 10;
+}
+
+/* Element Plus 覆盖 - 白色卡片风格 */
+.auth-card .el-input__wrapper {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: none !important;
+  border-radius: 0.625rem !important;
+  transition: border-color 0.2s, box-shadow 0.2s !important;
+}
+
+.auth-card .el-input__wrapper:hover {
+  border-color: #67e8f9 !important;
+}
+
+.auth-card .el-input__wrapper.is-focus {
+  border-color: #0891b2 !important;
+  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.12) !important;
+}
+
+.auth-card .el-input__inner {
+  color: #1e293b !important;
+  background: transparent !important;
+  font-size: 0.9rem;
+}
+
+.auth-card .el-input__inner::placeholder {
+  color: #94a3b8 !important;
+}
+
+.auth-card .el-input__prefix-inner,
+.auth-card .el-input__suffix-inner {
+  color: #94a3b8 !important;
+}
+
+.auth-card .el-form-item__label {
+  color: #475569 !important;
+  font-weight: 500;
+}
+
+.auth-card .el-form-item__error {
+  color: #ef4444 !important;
+}
+
+.auth-card .el-checkbox__label {
+  color: #475569 !important;
+}
+
+.auth-card .el-checkbox__inner {
+  border-color: #cbd5e1 !important;
+}
+
+.auth-card .el-checkbox.is-checked .el-checkbox__inner {
+  background: #0891b2 !important;
+  border-color: #0891b2 !important;
+}
+
+.auth-btn-primary {
+  width: 100%;
+  height: 44px;
+  background: linear-gradient(135deg, #0891b2, #06b6d4) !important;
+  border: none !important;
+  border-radius: 0.625rem !important;
+  font-size: 0.95rem !important;
+  font-weight: 600 !important;
+  color: white !important;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 15px rgba(6, 182, 212, 0.3) !important;
+  transition: all 0.2s ease !important;
+}
+
+.auth-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0e7490, #0891b2) !important;
+  box-shadow: 0 6px 20px rgba(6, 182, 212, 0.45) !important;
+  transform: translateY(-1px);
+}
+
+.auth-btn-primary:disabled {
+  opacity: 0.6 !important;
+}
+
+/* ===== Dashboard Sub-pages ===== */
+.page-container {
+  padding: 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.page-header {
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid #e0f2fe;
+}
+
+/* Element Plus 主题色覆盖 - Cyan */
+.el-button--primary {
+  --el-button-bg-color: #0891b2 !important;
+  --el-button-border-color: #0891b2 !important;
+  --el-button-hover-bg-color: #0e7490 !important;
+  --el-button-hover-border-color: #0e7490 !important;
+  --el-button-active-bg-color: #155e75 !important;
+}
+
+.el-button--primary.is-plain {
+  --el-button-bg-color: #ecfeff !important;
+  --el-button-text-color: #0891b2 !important;
+  --el-button-border-color: #a5f3fc !important;
+  --el-button-hover-bg-color: #cffafe !important;
+}
+
+.el-tag--primary {
+  --el-tag-bg-color: #ecfeff !important;
+  --el-tag-text-color: #0891b2 !important;
+  --el-tag-border-color: #a5f3fc !important;
+}
+
+.el-loading-spinner .el-loading-text,
+.el-loading-spinner .path {
+  color: #0891b2 !important;
+  stroke: #0891b2 !important;
+}

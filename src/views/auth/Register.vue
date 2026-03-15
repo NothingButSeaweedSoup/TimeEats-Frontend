@@ -1,125 +1,85 @@
 <template>
-  <div class="min-h-screen flex items-center justify-center bg-background px-4 py-12">
-    <div class="w-full max-w-md">
-      <!-- Logo和标题 -->
-      <div class="text-center mb-8">
-        <div class="flex justify-center mb-4">
-          <img src="/Logo_Cyan.png" alt="适时而食" class="w-20 h-20" />
-        </div>
-        <h1 class="text-3xl font-bold text-text mb-2">适时而食</h1>
-        <p class="text-gray-600">餐饮店数据管理系统</p>
+  <div class="auth-page">
+    <AuroraBackground />
+
+    <div class="auth-card" style="max-width: 440px">
+
+      <!-- Logo -->
+      <div class="flex flex-col items-center gap-2 mb-8">
+        <img src="/Logo_Cyan.png" alt="适时而食" style="width:64px;height:64px;object-fit:contain" />
+        <h1 style="color:#0f172a;font-size:1.5rem;font-weight:700;margin:0">适时而食</h1>
+        <p style="color:#94a3b8;font-size:0.8rem;margin:0">餐饮店数据管理系统</p>
       </div>
 
-      <!-- 注册卡片 -->
-      <div class="bg-white rounded-xl shadow-lg p-8 border border-gray-200">
-        <h2 class="text-2xl font-semibold text-text mb-6">注册</h2>
-        
-        <form @submit.prevent="handleSubmit" class="space-y-5">
-          <!-- 手机号输入 -->
-          <BaseInput
+      <h2 style="color:#1e293b;font-size:1.1rem;font-weight:600;margin-bottom:1.5rem">创建账号</h2>
+
+      <el-form :model="form" :rules="rules" ref="formRef" label-position="top" @submit.prevent="handleSubmit">
+
+        <el-form-item label="手机号" prop="phone">
+          <el-input
             v-model="form.phone"
             type="tel"
-            label="手机号"
             placeholder="请输入11位手机号"
-            :error="errors.phone"
-            :required="true"
-            @blur="validatePhone"
+            size="large"
+            :prefix-icon="Phone"
           />
+        </el-form-item>
 
-          <!-- 密码输入 -->
-          <BaseInput
+        <el-form-item label="密码" prop="password">
+          <el-input
             v-model="form.password"
             type="password"
-            label="密码"
             placeholder="请输入密码（6-20位）"
-            :error="errors.password"
-            :required="true"
-            @blur="validatePassword"
+            size="large"
+            show-password
+            :prefix-icon="Lock"
           />
+        </el-form-item>
 
-          <!-- 姓名输入 -->
-          <BaseInput
+        <el-form-item label="姓名" prop="name">
+          <el-input
             v-model="form.name"
-            type="text"
-            label="姓名"
             placeholder="请输入您的姓名"
-            :error="errors.name"
-            :required="true"
-            @blur="validateName"
+            size="large"
+            :prefix-icon="User"
           />
+        </el-form-item>
 
-          <!-- 角色输入 -->
-          <div class="w-full">
-            <label class="block text-sm font-medium text-gray-700 mb-2">
-              角色
-              <span class="text-red-500">*</span>
-            </label>
-            <input
-              v-model="form.role"
-              type="text"
-              placeholder="例如：老板、经理、员工"
-              @blur="validateRole"
-              class="w-full h-12 px-4 text-base border rounded-lg transition-all duration-200
-                     focus:outline-none focus:ring-3 focus:ring-primary/10 focus:border-primary"
-              :class="[
-                errors.role 
-                  ? 'border-red-500 focus:border-red-500 focus:ring-red-500/10' 
-                  : 'border-gray-300'
-              ]"
-            />
-            <p v-if="errors.role" class="mt-2 text-sm text-red-500" role="alert">
-              {{ errors.role }}
-            </p>
-          </div>
+        <el-form-item label="角色" prop="role">
+          <el-input
+            v-model="form.role"
+            placeholder="例如：老板、经理、员工"
+            size="large"
+            :prefix-icon="Briefcase"
+          />
+        </el-form-item>
 
-          <!-- 是否店主 -->
-          <div class="flex items-center">
-            <input
-              id="isOwner"
-              v-model="form.isOwner"
-              type="checkbox"
-              class="h-5 w-5 text-primary border-gray-300 rounded focus:ring-primary cursor-pointer"
-            />
-            <label for="isOwner" class="ml-3 text-sm font-medium text-gray-700 cursor-pointer">
-              我是店主（拥有店铺管理权限）
-            </label>
-          </div>
+        <el-form-item style="margin-bottom: 1.25rem">
+          <el-checkbox v-model="form.isOwner">
+            我是店主（拥有店铺管理权限）
+          </el-checkbox>
+        </el-form-item>
 
-          <!-- 注册按钮 -->
-          <BaseButton
-            type="submit"
-            variant="primary"
-            size="lg"
+        <el-form-item style="margin-bottom: 0">
+          <el-button
+            class="auth-btn-primary"
+            native-type="submit"
             :loading="loading"
-            :disabled="loading"
-            class="w-full"
+            @click="handleSubmit"
           >
             {{ loading ? '注册中...' : '注册' }}
-          </BaseButton>
-        </form>
+          </el-button>
+        </el-form-item>
 
-        <!-- 切换到登录 -->
-        <div class="mt-6 text-center">
-          <p class="text-sm text-gray-600">
-            已有账号？
-            <button
-              @click="goToLogin"
-              class="text-primary hover:text-blue-700 font-medium transition-colors duration-200"
-            >
-              立即登录
-            </button>
-          </p>
-        </div>
-      </div>
+      </el-form>
+
+      <p style="text-align:center;margin-top:1.25rem;font-size:0.85rem;color:#94a3b8">
+        已有账号？
+        <el-button link @click="goToLogin" style="color:#0891b2;font-size:0.85rem;padding:0;font-weight:600">
+          立即登录
+        </el-button>
+      </p>
     </div>
-
-    <!-- Toast消息 -->
-    <Toast
-      :show="toast.show"
-      :message="toast.message"
-      :type="toast.type"
-      @close="toast.show = false"
-    />
   </div>
 </template>
 
@@ -127,112 +87,52 @@
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../../stores/auth'
-import BaseInput from '../../components/common/BaseInput.vue'
-import BaseButton from '../../components/common/BaseButton.vue'
-import Toast from '../../components/common/Toast.vue'
+import { ElMessage } from 'element-plus'
+import { Phone, Lock, User, Briefcase } from '@element-plus/icons-vue'
 import { getPhoneError, getPasswordError, getRequiredError } from '../../utils/validators'
+import AuroraBackground from '../../components/common/AuroraBackground.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
-
-const form = reactive({
-  phone: '',
-  password: '',
-  name: '',
-  role: '',
-  isOwner: false
-})
-
-const errors = reactive({
-  phone: '',
-  password: '',
-  name: '',
-  role: ''
-})
-
+const formRef = ref(null)
 const loading = ref(false)
 
-const toast = reactive({
-  show: false,
-  message: '',
-  type: 'info'
-})
+const form = reactive({ phone: '', password: '', name: '', role: '', isOwner: false })
 
-// 验证手机号
-const validatePhone = () => {
-  errors.phone = getPhoneError(form.phone)
+const rules = {
+  phone: [{ validator: (_, v, cb) => { const e = getPhoneError(v); e ? cb(e) : cb() }, trigger: 'blur' }],
+  password: [{ validator: (_, v, cb) => { const e = getPasswordError(v); e ? cb(e) : cb() }, trigger: 'blur' }],
+  name: [{
+    validator: (_, v, cb) => {
+      const e = getRequiredError(v, '姓名') || (v.length > 30 ? '姓名长度不能超过30位' : '')
+      e ? cb(e) : cb()
+    }, trigger: 'blur'
+  }],
+  role: [{ validator: (_, v, cb) => { const e = getRequiredError(v, '角色'); e ? cb(e) : cb() }, trigger: 'blur' }]
 }
 
-// 验证密码
-const validatePassword = () => {
-  errors.password = getPasswordError(form.password)
-}
-
-// 验证姓名
-const validateName = () => {
-  errors.name = getRequiredError(form.name, '姓名')
-  if (!errors.name && form.name.length > 30) {
-    errors.name = '姓名长度不能超过30位'
-  }
-}
-
-// 验证角色
-const validateRole = () => {
-  errors.role = getRequiredError(form.role, '角色')
-}
-
-// 验证整个表单
-const validateForm = () => {
-  validatePhone()
-  validatePassword()
-  validateName()
-  validateRole()
-  return !errors.phone && !errors.password && !errors.name && !errors.role
-}
-
-// 显示Toast消息
-const showToast = (message, type = 'info') => {
-  toast.message = message
-  toast.type = type
-  toast.show = true
-}
-
-// 处理表单提交
 const handleSubmit = async () => {
-  if (!validateForm()) {
-    return
-  }
-
+  const valid = await formRef.value?.validate().catch(() => false)
+  if (!valid) return
   loading.value = true
-
   try {
     const result = await authStore.register({
-      phone: form.phone,
-      password: form.password,
-      name: form.name,
-      role: form.role,
-      isOwner: form.isOwner,
-      shopId: null
+      phone: form.phone, password: form.password,
+      name: form.name, role: form.role,
+      isOwner: form.isOwner, shopId: null
     })
-
     if (result.success) {
-      showToast('注册成功，请登录', 'success')
-      // 延迟跳转到登录页面
-      setTimeout(() => {
-        router.push('/login')
-      }, 1500)
+      ElMessage.success('注册成功，请登录')
+      setTimeout(() => router.push('/login'), 1500)
     } else {
-      showToast(result.message || '注册失败', 'error')
+      ElMessage.error(result.message || '注册失败')
     }
-  } catch (error) {
-    showToast(error.message || '注册失败，请稍后重试', 'error')
+  } catch (e) {
+    ElMessage.error(e.message || '注册失败，请稍后重试')
   } finally {
     loading.value = false
   }
 }
 
-// 跳转到登录页面
-const goToLogin = () => {
-  router.push('/login')
-}
+const goToLogin = () => router.push('/login')
 </script>

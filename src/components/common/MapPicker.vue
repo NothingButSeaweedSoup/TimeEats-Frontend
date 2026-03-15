@@ -56,7 +56,7 @@
     <!-- 当前位置信息和确定按钮 -->
     <div v-if="tempAddress" class="absolute bottom-4 left-4 right-4 z-10 bg-white p-4 rounded-lg shadow-lg">
       <div class="text-sm text-gray-600 mb-1">当前选择位置</div>
-      <div class="font-medium text-gray-900 mb-2">{{ tempAddress }}</div>
+      <div class="font-medium text-gray-900 mb-2">{{ tempAddress.fullAddress || tempAddress }}</div>
       <div class="text-xs text-gray-500 mb-3">
         经度: {{ tempLocation.lng.toFixed(6) }} | 纬度: {{ tempLocation.lat.toFixed(6) }}
       </div>
@@ -206,11 +206,15 @@ const confirmLocation = () => {
   selectedLocation.value = { ...tempLocation.value }
   selectedAddress.value = tempAddress.value
   
-  // 触发更新事件
+  // 触发更新事件，传递完整的地址信息
   emit('update:modelValue', selectedLocation.value)
-  emit('addressChange', {
-    address: selectedAddress.value,
-    location: selectedLocation.value
+  emit('location-selected', {
+    province: tempAddress.value.province,
+    city: tempAddress.value.city,
+    district: tempAddress.value.district,
+    detailAddress: tempAddress.value.detailAddress,
+    longitude: tempLocation.value.lng,
+    latitude: tempLocation.value.lat
   })
   
   alert('位置已确认！')
@@ -230,14 +234,30 @@ const getAddress = (lng, lat, isTemp = false) => {
     console.log('地址解析结果:', result)
     
     if (status === 'complete' && result.info === 'OK') {
-      const address = result.regeocode.formattedAddress
+      const regeocode = result.regeocode
+      const addressComponent = regeocode.addressComponent
+      const address = regeocode.formattedAddress
+      
       console.log('解析的地址:', address)
+      console.log('地址组件:', addressComponent)
       
       if (isTemp) {
-        tempAddress.value = address
+        tempAddress.value = {
+          fullAddress: address,
+          province: addressComponent.province || '',
+          city: addressComponent.city || '',
+          district: addressComponent.district || '',
+          detailAddress: addressComponent.township + addressComponent.street + addressComponent.streetNumber || ''
+        }
       } else {
-        tempAddress.value = address
-        selectedAddress.value = address
+        tempAddress.value = {
+          fullAddress: address,
+          province: addressComponent.province || '',
+          city: addressComponent.city || '',
+          district: addressComponent.district || '',
+          detailAddress: addressComponent.township + addressComponent.street + addressComponent.streetNumber || ''
+        }
+        selectedAddress.value = tempAddress.value
       }
     } else {
       console.error('地址解析失败:', status, result)
@@ -288,7 +308,6 @@ const selectSearchResult = (result) => {
   console.log('选择搜索结果:', result)
   const { lng, lat } = result.location
   updateTempLocation(lng, lat)
-  tempAddress.value = (result.name + ' ' + result.address).trim()
   searchResults.value = []
   searchKeyword.value = ''
 }

@@ -90,6 +90,36 @@ const routes = [
                 path: 'procurement-records',
                 name: 'DashboardProcurementRecords',
                 component: () => import('../views/dashboard/ProcurementRecords.vue')
+            },
+            {
+                path: 'daily-sales-record',
+                name: 'DashboardDailySalesRecord',
+                component: () => import('../views/dashboard/DailySalesRecord.vue')
+            },
+            {
+                path: 'daily-sales-history',
+                name: 'DashboardDailySalesHistory',
+                component: () => import('../views/dashboard/DailySalesHistory.vue')
+            },
+            {
+                path: 'daily-sales-list',
+                name: 'DashboardDailySalesList',
+                component: () => import('../views/dashboard/DailySalesList.vue')
+            },
+            {
+                path: 'monthly-expense-record',
+                name: 'DashboardMonthlyExpenseRecord',
+                component: () => import('../views/dashboard/MonthlyExpenseRecord.vue')
+            },
+            {
+                path: 'monthly-expense-history',
+                name: 'DashboardMonthlyExpenseHistory',
+                component: () => import('../views/dashboard/MonthlyExpenseHistory.vue')
+            },
+            {
+                path: 'monthly-expense-list',
+                name: 'DashboardMonthlyExpenseList',
+                component: () => import('../views/dashboard/MonthlyExpenseList.vue')
             }
         ]
     },
