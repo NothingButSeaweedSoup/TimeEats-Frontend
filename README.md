@@ -2,43 +2,50 @@
 
 ## 项目简介
 
-"适时而食"是一个面向中小型餐饮店的数据管理及分析Web应用程序。本项目是前端部分，使用Vue 3 + Vite + Tailwind CSS构建。
+"适时而食"是一个面向中小型餐饮店的数据管理及分析 Web 应用。前端使用 Vue 3 + Vite + Element Plus + Tailwind CSS 构建，配合 Spring Boot 后端提供完整的餐饮经营数据管理能力。
 
 ## 功能特性
 
-- 用户注册和登录
-- 店铺管理
-- 产品管理
+- 用户注册 / 登录（JWT 认证）
+- 店铺创建与管理（信息修改、注销）
+- 员工管理
+- 商品管理
 - 供应商管理
 - 货物管理
-- 采购管理
-- 日销售管理
-- 月度支出管理
-- 图片识别
-- 数据分析
+- 采购管理（新增、批量录入、图片 AI 识别、Excel 导入/导出）
+- 日销售管理（当日录入、历史补录、Excel 导入/导出）
+- 月度支出管理（当月录入、历史补录、记录列表）
+- 数据分析（短期 / 月度 / 年度，异步任务 + 轮询，支持离页等待）
 
 ## 技术栈
 
 - **框架**: Vue 3 (Composition API)
 - **构建工具**: Vite
+- **UI 组件库**: Element Plus
+- **CSS 框架**: Tailwind CSS v4
 - **路由**: Vue Router
 - **状态管理**: Pinia
-- **HTTP客户端**: Axios
-- **UI组件库**: 自定义组件（基于Tailwind CSS）
-- **CSS框架**: Tailwind CSS v4
-- **图标**: Heroicons
+- **HTTP 客户端**: Axios
 
 ## 快速开始
 
 ### 前置要求
 
 - Node.js 20.19+ 或 22.12+
-- npm 或 yarn
+- npm
 
 ### 安装依赖
 
 ```bash
 npm install
+```
+
+### 配置环境变量
+
+复制 `.env.example` 为 `.env`，按需修改：
+
+```bash
+cp .env.example .env
 ```
 
 ### 启动开发服务器
@@ -47,7 +54,7 @@ npm install
 npm run dev
 ```
 
-访问 http://localhost:5173 查看应用。
+访问 http://localhost:5173
 
 ### 构建生产版本
 
@@ -55,100 +62,58 @@ npm run dev
 npm run build
 ```
 
-### 预览生产版本
-
-```bash
-npm run preview
-```
-
 ## 项目结构
 
 ```
 src/
-├── api/              # API接口封装
-├── assets/           # 静态资源
-├── components/       # 可复用组件
-├── composables/      # 组合式函数
-├── router/           # 路由配置
-├── stores/           # Pinia状态管理
-├── utils/            # 工具函数
-├── views/            # 页面组件
-├── App.vue
-├── main.js
-└── style.css
+├── api/              # 各模块 API 封装
+│   ├── auth.js
+│   ├── shop.js
+│   ├── goods.js
+│   ├── product.js
+│   ├── supplier.js
+│   ├── purchase.js       # 含 Excel 导入/导出
+│   ├── dailySales.js     # 含 Excel 导入/导出
+│   └── monthlyExpense.js
+├── components/
+│   └── common/           # 通用组件（Toast、MapPicker、AiLoading 等）
+├── router/               # 路由配置
+├── stores/               # Pinia 状态（auth）
+├── utils/
+│   ├── request.js        # Axios 实例 + 拦截器
+│   ├── tokenValidator.js
+│   └── validators.js
+└── views/
+    ├── auth/             # 登录、注册、添加店铺
+    ├── shop/             # 创建店铺
+    └── dashboard/        # 所有业务页面
 ```
 
-## API配置
+## API 配置
 
-后端API地址配置在 `src/utils/request.js` 中：
+后端地址在 `src/utils/request.js` 中配置：
 
 ```javascript
 const request = axios.create({
     baseURL: 'http://localhost:8081',
     timeout: 10000,
-    headers: {
-        'Content-Type': 'application/json'
-    }
 })
 ```
 
-请根据实际情况修改 `baseURL`。
-
 ## 认证
 
-系统使用JWT Bearer Token进行认证。除注册和登录接口外，所有接口都需要在请求头中携带Token：
+系统使用 JWT Bearer Token 认证，登录后 Token 自动附加到所有请求头：
 
 ```
-Authorization: Bearer <your_jwt_token>
+Authorization: Bearer <token>
 ```
 
-## 设计系统
-
-### 颜色
-
-- Primary: #2563EB (蓝色)
-- Secondary: #3B82F6 (浅蓝色)
-- CTA: #F97316 (橙色)
-- Background: #F8FAFC (浅灰色)
-- Text: #1E293B (深灰色)
-
-### 字体
-
-- Inter (Google Fonts)
-
-## 后端CORS配置
-
-如果遇到CORS问题，请参考 `backend-cors-configuration.md` 文件配置后端CORS。
+Token 过期时自动跳转登录页。
 
 ## 文档
 
-- [API文档](../API-Document.md)
-- [后端CORS配置指引](../backend-cors-configuration.md)
-- [需求文档](../.kiro/specs/restaurant-management-frontend/requirements.md)
-- [设计文档](../.kiro/specs/restaurant-management-frontend/design.md)
-- [实现计划](../.kiro/specs/restaurant-management-frontend/tasks.md)
-- [实现总结](./IMPLEMENTATION_SUMMARY.md)
-
-## 开发
-
-### 代码规范
-
-- 使用ESLint进行代码检查
-- 使用Prettier进行代码格式化
-
-### 测试
-
-- 单元测试: 使用Vitest
-- E2E测试: 使用Playwright
-
-## 贡献
-
-欢迎提交Issue和Pull Request。
+- [API 文档](../API-Document.md)
 
 ## 许可证
 
 MIT License
-
-## 联系方式
-
-如有问题，请联系开发团队。
