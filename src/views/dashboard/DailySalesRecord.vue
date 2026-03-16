@@ -107,17 +107,13 @@ const handleSubmit = async () => {
       onlinePayment: form.value.onlinePayment,
       remark: form.value.remark || undefined
     }
-    const result = todayRecord.value
-      ? await updateDailySales(authStore.user.shopId, today, payload)
-      : await createDailySales(authStore.user.shopId, payload)
-
-    if (result.code === 200) {
-      ElMessage.success(todayRecord.value ? '更新成功' : '提交成功')
-      await loadToday()
-    } else {
-      ElMessage.error(result.message || '操作失败')
-    }
-  } catch { ElMessage.error('操作失败') }
+    await (todayRecord.value
+      ? updateDailySales(authStore.user.shopId, today, payload)
+      : createDailySales(authStore.user.shopId, payload))
+    ElMessage.success(todayRecord.value ? '更新成功' : '提交成功')
+    ;['short','monthly','yearly'].forEach(t => localStorage.removeItem(`data_analysis_cache_${t}`))
+    await loadToday()
+  } catch (e) { ElMessage.error(e?.message || '操作失败') }
   finally { submitting.value = false }
 }
 
@@ -126,13 +122,12 @@ const handleDelete = async () => {
     await ElMessageBox.confirm('确定删除今日销售记录吗？', '确认删除', {
       confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning'
     })
-    const result = await deleteDailySales(authStore.user.shopId, today)
-    if (result.code === 200) {
-      ElMessage.success('删除成功')
-      todayRecord.value = null
-      form.value = { cash: 0, onlinePayment: 0, remark: '' }
-    } else ElMessage.error(result.message || '删除失败')
-  } catch (e) { if (e !== 'cancel') ElMessage.error('删除失败') }
+    await deleteDailySales(authStore.user.shopId, today)
+    ElMessage.success('删除成功')
+    ;['short','monthly','yearly'].forEach(t => localStorage.removeItem(`data_analysis_cache_${t}`))
+    todayRecord.value = null
+    form.value = { cash: 0, onlinePayment: 0, remark: '' }
+  } catch (e) { if (e !== 'cancel') ElMessage.error(e?.message || '删除失败') }
 }
 
 onMounted(loadToday)

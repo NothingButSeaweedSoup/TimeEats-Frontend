@@ -108,16 +108,16 @@ const statItems = computed(() => {
 
 const loadRecord = async () => {
   try {
-    const result = await getMonthlyExpenseByMonth(authStore.user.shopId, thisMonth)
-    if (result.code === 200 && result.data) {
-      record.value = result.data
-      const d = result.data
+    const res = await getMonthlyExpenseByMonth(authStore.user.shopId, thisMonth)
+    record.value = res.data ?? null
+    if (res.data) {
+      const d = res.data
       form.value = {
         rent: d.rent ?? 0, waterFee: d.waterFee ?? 0, electricFee: d.electricFee ?? 0,
         salaryTotal: d.salaryTotal ?? 0, taxesFee: d.taxesFee ?? 0, otherFee: d.otherFee ?? 0,
         remark: d.remark ?? ''
       }
-    } else { record.value = null }
+    }
   } catch { record.value = null }
 }
 
@@ -125,12 +125,13 @@ const handleSubmit = async () => {
   submitting.value = true
   try {
     const payload = { expenseMonth: thisMonthDay, ...form.value, remark: form.value.remark || undefined }
-    const result = record.value
-      ? await updateMonthlyExpense(authStore.user.shopId, thisMonth, payload)
-      : await createMonthlyExpense(authStore.user.shopId, payload)
-    if (result.code === 200) { ElMessage.success(record.value ? '更新成功' : '提交成功'); await loadRecord() }
-    else ElMessage.error(result.message || '操作失败')
-  } catch { ElMessage.error('操作失败') }
+    await (record.value
+      ? updateMonthlyExpense(authStore.user.shopId, thisMonth, payload)
+      : createMonthlyExpense(authStore.user.shopId, payload))
+    ElMessage.success(record.value ? '更新成功' : '提交成功')
+    ;['short','monthly','yearly'].forEach(t => localStorage.removeItem(`data_analysis_cache_${t}`))
+    await loadRecord()
+  } catch (e) { ElMessage.error(e?.message || '操作失败') }
   finally { submitting.value = false }
 }
 
@@ -139,10 +140,11 @@ const handleDelete = async () => {
     await ElMessageBox.confirm('确定删除本月支出记录吗？', '确认删除', {
       confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning'
     })
-    const result = await deleteMonthlyExpense(authStore.user.shopId, thisMonth)
-    if (result.code === 200) { ElMessage.success('删除成功'); record.value = null; form.value = defaultForm() }
-    else ElMessage.error(result.message || '删除失败')
-  } catch (e) { if (e !== 'cancel') ElMessage.error('删除失败') }
+    await deleteMonthlyExpense(authStore.user.shopId, thisMonth)
+    ElMessage.success('删除成功')
+    ;['short','monthly','yearly'].forEach(t => localStorage.removeItem(`data_analysis_cache_${t}`))
+    record.value = null; form.value = defaultForm()
+  } catch (e) { if (e !== 'cancel') ElMessage.error(e?.message || '删除失败') }
 }
 
 onMounted(loadRecord)

@@ -155,8 +155,10 @@ const loadList = async () => {
 const handleReset = () => { startMonth.value = null; endMonth.value = null; loadList() }
 
 const openEdit = (row) => {
+  // 后端可能返回 YYYY-MM-DD，截取前7位统一为 YYYY-MM
+  const month = (row.expenseMonth ?? '').slice(0, 7)
   editForm.value = {
-    expenseMonth: row.expenseMonth,
+    expenseMonth: month,
     rent: row.rent ?? 0, waterFee: row.waterFee ?? 0, electricFee: row.electricFee ?? 0,
     salaryTotal: row.salaryTotal ?? 0, taxesFee: row.taxesFee ?? 0, otherFee: row.otherFee ?? 0,
     remark: row.remark ?? ''
@@ -173,11 +175,16 @@ const handleUpdate = async () => {
       salaryTotal: editForm.value.salaryTotal, taxesFee: editForm.value.taxesFee, otherFee: editForm.value.otherFee,
       remark: editForm.value.remark || undefined
     }
-    const result = await updateMonthlyExpense(authStore.user.shopId, editForm.value.expenseMonth, payload)
-    if (result.code === 200) { ElMessage.success('修改成功'); showEdit.value = false; loadList() }
-    else ElMessage.error(result.message || '修改失败')
-  } catch { ElMessage.error('修改失败') }
-  finally { submitting.value = false }
+    await updateMonthlyExpense(authStore.user.shopId, editForm.value.expenseMonth, payload)
+    ElMessage.success('修改成功')
+    ;['short','monthly','yearly'].forEach(t => localStorage.removeItem(`data_analysis_cache_${t}`))
+    showEdit.value = false
+    loadList()
+  } catch (e) {
+    ElMessage.error(e?.message || '修改失败')
+  } finally {
+    submitting.value = false
+  }
 }
 
 const handleDelete = async (row) => {
@@ -186,7 +193,11 @@ const handleDelete = async (row) => {
       confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning'
     })
     const result = await deleteMonthlyExpense(authStore.user.shopId, row.expenseMonth)
-    if (result.code === 200) { ElMessage.success('删除成功'); loadList() }
+    if (result.code === 200) {
+      ElMessage.success('删除成功')
+      ['short','monthly','yearly'].forEach(t => localStorage.removeItem(`data_analysis_cache_${t}`))
+      loadList()
+    }
     else ElMessage.error(result.message || '删除失败')
   } catch (e) { if (e !== 'cancel') ElMessage.error('删除失败') }
 }

@@ -78,7 +78,7 @@ const handleSubmit = async () => {
         existingRecord = checkResult.data
       }
     } catch {
-      // 查不到记录时后端可能返回非200，视为不存在
+      // 查不到记录时后端可能返回400，视为不存在
       exists = false
     }
 
@@ -105,6 +105,7 @@ const handleSubmit = async () => {
 
     if (result.code === 200) {
       ElMessage.success(exists ? '更新成功' : '新增成功')
+      ['short','monthly','yearly'].forEach(t => localStorage.removeItem(`data_analysis_cache_${t}`))
       form.value = { salesDate: '', cash: 0, onlinePayment: 0, remark: '' }
     } else {
       ElMessage.error(result.message || '操作失败')

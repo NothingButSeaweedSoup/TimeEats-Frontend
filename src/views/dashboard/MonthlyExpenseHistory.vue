@@ -83,6 +83,10 @@ const previewTotal = computed(() =>
    form.value.salaryTotal + form.value.taxesFee + form.value.otherFee).toFixed(2)
 )
 
+const clearAnalysisCache = () => {
+  ['short', 'monthly', 'yearly'].forEach(t => localStorage.removeItem(`data_analysis_cache_${t}`))
+}
+
 const handleSubmit = async () => {
   if (!form.value.expenseMonth) { ElMessage.warning('请选择月份'); return }
   submitting.value = true
@@ -98,12 +102,13 @@ const handleSubmit = async () => {
       try {
         await ElMessageBox.confirm(
           `${form.value.expenseMonth} 已有支出记录（总支出 ¥${existingRecord.totalExpense ?? '-'}），是否覆盖更新？`,
-          '记录已存在', { confirmButtonText: '覆盖更新', cancelButtonText: '取消', type: 'warning' }
+          '记录已存在',
+          { confirmButtonText: '覆盖更新', cancelButtonText: '取消', type: 'warning' }
         )
       } catch { submitting.value = false; return }
     }
     const payload = {
-      expenseMonth: `${form.value.expenseMonth}-01`,
+      expenseMonth: `${form.value.expenseMonth.slice(0, 7)}-01`,
       rent: form.value.rent, waterFee: form.value.waterFee, electricFee: form.value.electricFee,
       salaryTotal: form.value.salaryTotal, taxesFee: form.value.taxesFee, otherFee: form.value.otherFee,
       remark: form.value.remark || undefined
@@ -111,8 +116,13 @@ const handleSubmit = async () => {
     const result = exists
       ? await updateMonthlyExpense(authStore.user.shopId, form.value.expenseMonth, payload)
       : await createMonthlyExpense(authStore.user.shopId, payload)
-    if (result.code === 200) { ElMessage.success(exists ? '更新成功' : '新增成功'); form.value = defaultForm() }
-    else ElMessage.error(result.message || '操作失败')
+    if (result.code === 200) {
+      ElMessage.success(exists ? '更新成功' : '新增成功')
+      clearAnalysisCache()
+      form.value = defaultForm()
+    } else {
+      ElMessage.error(result.message || '操作失败')
+    }
   } catch (e) { ElMessage.error(e?.message || '操作失败') }
   finally { submitting.value = false }
 }

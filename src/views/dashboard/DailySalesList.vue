@@ -18,6 +18,12 @@
           @clear="loadList"
         />
         <el-button @click="handleReset" style="flex-shrink: 0">重置</el-button>
+        <el-button style="flex-shrink: 0" @click="openTemplateDialog" :loading="templateLoading">
+          <el-icon class="mr-1"><Download /></el-icon>下载模板
+        </el-button>
+        <el-button type="success" style="flex-shrink: 0" @click="openExcelImportDialog">
+          <el-icon class="mr-1"><Upload /></el-icon>Excel导入
+        </el-button>
         <div class="flex-1" />
         <!-- 统计摘要 -->
         <span class="text-sm text-slate-500 whitespace-nowrap" style="flex-shrink: 0">
@@ -76,7 +82,72 @@
       </el-table>
     </el-card>
 
-    <!-- 修改对话框 -->
+    <!-- 下载模板：选择月份 -->
+    <el-dialog v-model="showTemplateDialog" title="选择模板月份" width="360px" :close-on-click-modal="false">
+      <el-form label-width="80px" label-position="left">
+        <el-form-item label="年月">
+          <el-date-picker
+            v-model="templateMonth"
+            type="month"
+            value-format="YYYY-MM"
+            placeholder="默认当月"
+            style="width: 100%"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="showTemplateDialog = false">取消</el-button>
+        <el-button type="primary" :loading="templateLoading" @click="handleDownloadTemplate">下载</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- Excel 导入对话�?-->
+    <el-dialog v-model="showExcelDialog" title="Excel 导入销售记录" width="600px" :close-on-click-modal="false">
+      <div v-if="excelStep === 1">
+        <el-alert type="info" :closable="false" class="mb-4">
+          <template #default>
+            请先下载模板，填写日期、现金收入、线上收入、备注后上传。支出由系统根据进货记录自动计算，无需填写。日期超过今天或已存在记录的行将被跳过。
+          </template>
+        </el-alert>
+        <el-upload
+          :auto-upload="false"
+          :limit="1"
+          accept=".xlsx"
+          :on-change="onExcelFileChange"
+          :on-remove="() => { excelFile = null }"
+          drag
+        >
+          <el-icon style="font-size: 48px; color: #94a3b8"><Upload /></el-icon>
+          <div class="mt-2 text-slate-500">点击或拖拽上传 .xlsx 文件</div>
+        </el-upload>
+      </div>
+      <div v-if="excelStep === 2">
+        <div class="flex items-center gap-3 mb-4">
+          <el-tag type="success">成功 {{ excelResult.successCount }} 条</el-tag>
+          <el-tag type="info" v-if="excelResult.skipCount > 0">跳过 {{ excelResult.skipCount }} 条</el-tag>
+        </div>
+        <div v-if="excelResult.errors?.length" class="space-y-1 max-h-48 overflow-y-auto">
+          <div v-for="(err, i) in excelResult.errors" :key="i" class="text-sm text-orange-500 bg-orange-50 rounded px-3 py-1">
+            {{ err }}
+          </div>
+        </div>
+        <div v-else class="text-sm text-slate-500">无跳过或错误记录。</div>
+      </div>
+      <template #footer>
+        <template v-if="excelStep === 1">
+          <el-button @click="showExcelDialog = false">取消</el-button>
+          <el-button type="primary" :loading="excelLoading" :disabled="!excelFile" @click="handleExcelImport">
+            上传并导入
+          </el-button>
+        </template>
+        <template v-if="excelStep === 2">
+          <el-button @click="showExcelDialog = false">关闭</el-button>
+          <el-button type="primary" @click="() => { excelStep = 1; excelFile = null; loadList() }">继续导入</el-button>
+        </template>
+      </template>
+    </el-dialog>
+
+    <!-- 修改对话�?-->
     <el-dialog v-model="showEdit" title="修改销售记录" width="500px" :close-on-click-modal="false">
       <el-form :model="editForm" label-width="100px" label-position="left">
         <el-form-item label="日期">
@@ -106,8 +177,9 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Download, Upload } from '@element-plus/icons-vue'
 import { useAuthStore } from '../../stores/auth'
-import { getDailySales, updateDailySales, deleteDailySales } from '../../api/dailySales'
+import { getDailySales, updateDailySales, deleteDailySales, downloadDailySalesTemplate, importDailySalesExcel } from '../../api/dailySales'
 
 const authStore = useAuthStore()
 const loading = ref(false)
@@ -160,18 +232,17 @@ const openEdit = (row) => {
 const handleUpdate = async () => {
   submitting.value = true
   try {
-    const result = await updateDailySales(authStore.user.shopId, editForm.value.salesDate, {
+    await updateDailySales(authStore.user.shopId, editForm.value.salesDate, {
       salesDate: editForm.value.salesDate,
       cash: editForm.value.cash,
       onlinePayment: editForm.value.onlinePayment,
       remark: editForm.value.remark || undefined
     })
-    if (result.code === 200) {
-      ElMessage.success('修改成功')
-      showEdit.value = false
-      loadList()
-    } else ElMessage.error(result.message || '修改失败')
-  } catch { ElMessage.error('修改失败') }
+    ElMessage.success('修改成功')
+    ;['short','monthly','yearly'].forEach(t => localStorage.removeItem(`data_analysis_cache_${t}`))
+    showEdit.value = false
+    loadList()
+  } catch (e) { ElMessage.error(e?.message || '修改失败') }
   finally { submitting.value = false }
 }
 
@@ -180,10 +251,73 @@ const handleDelete = async (row) => {
     await ElMessageBox.confirm(`确定删除 ${row.salesDate} 的销售记录吗？`, '确认删除', {
       confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning'
     })
-    const result = await deleteDailySales(authStore.user.shopId, row.salesDate)
-    if (result.code === 200) { ElMessage.success('删除成功'); loadList() }
-    else ElMessage.error(result.message || '删除失败')
-  } catch (e) { if (e !== 'cancel') ElMessage.error('删除失败') }
+    await deleteDailySales(authStore.user.shopId, row.salesDate)
+    ElMessage.success('删除成功')
+    ;['short','monthly','yearly'].forEach(t => localStorage.removeItem(`data_analysis_cache_${t}`))
+    loadList()
+  } catch (e) { if (e !== 'cancel') ElMessage.error(e?.message || '删除失败') }
+}
+
+// ===== Excel 导入导出 =====
+const templateLoading = ref(false)
+const showTemplateDialog = ref(false)
+const templateMonth = ref('')
+const showExcelDialog = ref(false)
+const excelStep = ref(1)
+const excelFile = ref(null)
+const excelLoading = ref(false)
+const excelResult = ref({ successCount: 0, skipCount: 0, errors: [] })
+
+const openTemplateDialog = () => {
+  templateMonth.value = ''
+  showTemplateDialog.value = true
+}
+
+const handleDownloadTemplate = async () => {
+  templateLoading.value = true
+  try {
+    const resp = await downloadDailySalesTemplate(authStore.user.shopId, templateMonth.value || undefined)
+    if (!resp.ok) { ElMessage.error('下载失败'); return }
+    const blob = await resp.blob()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    const disposition = resp.headers.get('Content-Disposition') || ''
+    const match = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/)
+    a.download = match ? decodeURIComponent(match[1].replace(/['"]/g, '')) : '日销售模板.xlsx'
+    a.click()
+    URL.revokeObjectURL(url)
+    showTemplateDialog.value = false
+  } catch { ElMessage.error('下载失败') }
+  finally { templateLoading.value = false }
+}
+
+const openExcelImportDialog = () => {
+  excelStep.value = 1
+  excelFile.value = null
+  excelResult.value = { successCount: 0, skipCount: 0, errors: [] }
+  showExcelDialog.value = true
+}
+
+const onExcelFileChange = (file) => {
+  excelFile.value = file.raw
+}
+
+const handleExcelImport = async () => {
+  if (!excelFile.value) { ElMessage.warning('请先选择文件'); return }
+  excelLoading.value = true
+  try {
+    const result = await importDailySalesExcel(authStore.user.shopId, authStore.user.id, excelFile.value)
+    excelResult.value = result
+    excelStep.value = 2
+    if (result.successCount > 0) {
+      ElMessage.success(`导入成功 ${result.successCount} 条`)
+      loadList()
+    } else {
+      ElMessage.warning('没有成功导入任何记录，请检查文件内容')
+    }
+  } catch { ElMessage.error('导入失败') }
+  finally { excelLoading.value = false }
 }
 
 onMounted(loadList)

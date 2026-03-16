@@ -42,6 +42,12 @@
         <el-button type="warning" style="flex-shrink: 0" @click="openOcrDialog">
           <el-icon class="mr-1"><Camera /></el-icon>图片识别
         </el-button>
+        <el-button style="flex-shrink: 0" @click="openTemplateDialog" :loading="templateLoading">
+          <el-icon class="mr-1"><Download /></el-icon>下载模板
+        </el-button>
+        <el-button type="success" style="flex-shrink: 0" @click="openExcelImportDialog">
+          <el-icon class="mr-1"><Upload /></el-icon>Excel导入
+        </el-button>
       </div>
     </el-card>
 
@@ -166,6 +172,76 @@
         <el-button type="primary" :loading="submitting" @click="handleBatchAdd">批量提交</el-button>
       </template>
     </el-dialog>
+    <!-- 下载模板：选择月份 -->
+    <el-dialog v-model="showTemplateDialog" title="选择模板月份" width="360px" :close-on-click-modal="false">
+      <el-form label-width="80px" label-position="left">
+        <el-form-item label="年月">
+          <el-date-picker
+            v-model="templateMonth"
+            type="month"
+            value-format="YYYY-MM"
+            placeholder="默认当月"
+            style="width: 100%"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="showTemplateDialog = false">取消</el-button>
+        <el-button type="primary" :loading="templateLoading" @click="handleDownloadTemplate">下载</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- Excel 导入对话框 -->
+    <el-dialog v-model="showExcelDialog" title="Excel 导入进货记录" width="600px" :close-on-click-modal="false">
+      <!-- Step 1: 上传文件 -->
+      <div v-if="excelStep === 1">
+        <el-alert type="info" :closable="false" class="mb-4">
+          <template #default>
+            请先下载模板，填写进货数据后再上传。日期超过今天的行将被跳过。
+          </template>
+        </el-alert>
+        <el-upload
+          ref="excelUploadRef"
+          :auto-upload="false"
+          :limit="1"
+          accept=".xlsx"
+          :on-change="onExcelFileChange"
+          :on-remove="() => { excelFile = null }"
+          drag
+        >
+          <el-icon style="font-size: 48px; color: #94a3b8"><Upload /></el-icon>
+          <div class="mt-2 text-slate-500">点击或拖拽上传 .xlsx 文件</div>
+        </el-upload>
+      </div>
+
+      <!-- Step 2: 解析结果预览 -->
+      <div v-if="excelStep === 2">
+        <div class="flex items-center gap-3 mb-4">
+          <el-tag type="success">成功 {{ excelResult.successCount }} 条</el-tag>
+          <el-tag type="info" v-if="excelResult.skipCount > 0">跳过 {{ excelResult.skipCount }} 条</el-tag>
+        </div>
+        <div v-if="excelResult.errors?.length" class="space-y-1 max-h-48 overflow-y-auto">
+          <div v-for="(err, i) in excelResult.errors" :key="i" class="text-sm text-orange-500 bg-orange-50 rounded px-3 py-1">
+            {{ err }}
+          </div>
+        </div>
+        <div v-else class="text-sm text-slate-500">无跳过或错误记录。</div>
+      </div>
+
+      <template #footer>
+        <template v-if="excelStep === 1">
+          <el-button @click="showExcelDialog = false">取消</el-button>
+          <el-button type="primary" :loading="excelLoading" :disabled="!excelFile" @click="handleExcelImport">
+            上传并导入
+          </el-button>
+        </template>
+        <template v-if="excelStep === 2">
+          <el-button @click="showExcelDialog = false">关闭</el-button>
+          <el-button type="primary" @click="() => { excelStep = 1; excelFile = null; loadPurchases() }">继续导入</el-button>
+        </template>
+      </template>
+    </el-dialog>
+
     <!-- 图片识别对话框 -->
     <el-dialog v-model="showOcrDialog" title="图片识别导入进货记录" width="760px" :close-on-click-modal="false">
 
@@ -206,7 +282,7 @@
       <AiLoading
         v-if="ocrLoading"
         title="AI 正在识别图片"
-        subtitle="通常需要 10～20 秒，请耐心等待"
+        subtitle="通常需要 10~30 秒，请耐心等待"
       />
 
       <!-- Step 2: 识别结果预览 + 编辑 -->
@@ -274,12 +350,13 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Delete, DocumentAdd, Camera } from '@element-plus/icons-vue'
+import { Plus, Delete, DocumentAdd, Camera, Download, Upload } from '@element-plus/icons-vue'
 import { useAuthStore } from '../../stores/auth'
 import { getGoods } from '../../api/goods'
 import {
   getPurchases, getPurchasesByDate, getPurchasesByGood,
-  createPurchase, createPurchaseBatch, updatePurchase, deletePurchase
+  createPurchase, createPurchaseBatch, updatePurchase, deletePurchase,
+  downloadPurchaseTemplate, importPurchaseExcel
 } from '../../api/purchase'
 import request from '../../utils/request'
 import AiLoading from '../../components/common/AiLoading.vue'
@@ -407,6 +484,7 @@ const handleAdd = async () => {
     })
     if (result.code === 200) {
       ElMessage.success('添加成功')
+      ['short','monthly','yearly'].forEach(t => localStorage.removeItem(`data_analysis_cache_${t}`))
       showAddDialog.value = false
       handleFilter()
     } else ElMessage.error(result.message || '添加失败')
@@ -441,6 +519,7 @@ const handleUpdate = async () => {
     })
     if (result.code === 200) {
       ElMessage.success('修改成功')
+      ['short','monthly','yearly'].forEach(t => localStorage.removeItem(`data_analysis_cache_${t}`))
       showEditDialog.value = false
       handleFilter()
     } else ElMessage.error(result.message || '修改失败')
@@ -455,7 +534,7 @@ const handleDelete = async (row) => {
       confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning'
     })
     const result = await deletePurchase(authStore.user.shopId, row.id)
-    if (result.code === 200) { ElMessage.success('删除成功'); handleFilter() }
+    if (result.code === 200) { ElMessage.success('删除成功'); ['short','monthly','yearly'].forEach(t => localStorage.removeItem(`data_analysis_cache_${t}`)); handleFilter() }
     else ElMessage.error(result.message || '删除失败')
   } catch (e) { if (e !== 'cancel') ElMessage.error('删除失败') }
 }
@@ -483,6 +562,7 @@ const handleBatchAdd = async () => {
     const result = await createPurchaseBatch(authStore.user.shopId, payload)
     if (result.code === 200) {
       ElMessage.success(`批量添加成功，共 ${result.data?.length || batchRows.value.length} 条`)
+      ['short','monthly','yearly'].forEach(t => localStorage.removeItem(`data_analysis_cache_${t}`))
       showBatchDialog.value = false
       handleFilter()
     } else ElMessage.error(result.message || '批量添加失败')
@@ -549,7 +629,7 @@ const handleOcrRecognize = async () => {
     const items = Array.isArray(result.data) ? result.data : [result.data]
 
     ocrRows.value = items.map(item => {
-      // 按 good_name 模糊匹配本地货物列表
+      // 用 good_name 模糊匹配本地货物列表
       let goodId = null
       if (item.good_name) {
         const keyword = item.good_name.trim().toLowerCase()
@@ -595,6 +675,7 @@ const handleOcrSubmit = async () => {
     const result = await createPurchaseBatch(authStore.user.shopId, payload)
     if (result.code === 200) {
       ElMessage.success(`导入成功，共 ${result.data?.length || ocrRows.value.length} 条`)
+      ['short','monthly','yearly'].forEach(t => localStorage.removeItem(`data_analysis_cache_${t}`))
       showOcrDialog.value = false
       handleFilter()
     } else {
@@ -605,5 +686,67 @@ const handleOcrSubmit = async () => {
   } finally {
     submitting.value = false
   }
+}
+
+// ===== Excel 导入导出 =====
+const templateLoading = ref(false)
+const showTemplateDialog = ref(false)
+const templateMonth = ref('')
+const showExcelDialog = ref(false)
+const excelStep = ref(1)
+const excelFile = ref(null)
+const excelLoading = ref(false)
+const excelResult = ref({ successCount: 0, skipCount: 0, errors: [] })
+
+const openTemplateDialog = () => {
+  templateMonth.value = ''
+  showTemplateDialog.value = true
+}
+
+const handleDownloadTemplate = async () => {
+  templateLoading.value = true
+  try {
+    const resp = await downloadPurchaseTemplate(authStore.user.shopId, templateMonth.value || undefined)
+    if (!resp.ok) { ElMessage.error('下载失败'); return }
+    const blob = await resp.blob()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    const disposition = resp.headers.get('Content-Disposition') || ''
+    const match = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/)
+    a.download = match ? decodeURIComponent(match[1].replace(/['"]/g, '')) : '进货模板.xlsx'
+    a.click()
+    URL.revokeObjectURL(url)
+    showTemplateDialog.value = false
+  } catch { ElMessage.error('下载失败') }
+  finally { templateLoading.value = false }
+}
+
+const openExcelImportDialog = () => {
+  excelStep.value = 1
+  excelFile.value = null
+  excelResult.value = { successCount: 0, skipCount: 0, errors: [] }
+  showExcelDialog.value = true
+}
+
+const onExcelFileChange = (file) => {
+  excelFile.value = file.raw
+}
+
+const handleExcelImport = async () => {
+  if (!excelFile.value) { ElMessage.warning('请先选择文件'); return }
+  excelLoading.value = true
+  try {
+    const result = await importPurchaseExcel(authStore.user.shopId, authStore.user.id, excelFile.value)
+    excelResult.value = result
+    excelStep.value = 2
+    if (result.successCount > 0) {
+      ElMessage.success(`导入成功 ${result.successCount} 条`)
+      handleFilter()
+    } else {
+      ElMessage.warning('没有成功导入任何记录，请检查文件内容')
+    }
+  } catch { ElMessage.error('导入失败') }
+  finally { excelLoading.value = false }
 }
 </script>
