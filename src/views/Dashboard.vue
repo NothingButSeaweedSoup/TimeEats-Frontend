@@ -136,8 +136,11 @@ const menuItems = computed(() => {
   })
 
   items.push(
-    { key: 'data-analysis', label: '数据分析', children: [
-      { key: 'data-analysis-main', label: '数据分析', route: '/dashboard/data-analysis' }
+    { key: 'smart-data', label: '智能数据', children: [
+      { key: 'data-analysis-main', label: '数据分析', route: '/dashboard/data-analysis' },
+      { key: 'smart-assistant', label: '智能助手', route: '/dashboard/smart-assistant' },
+      { key: 'data-visualization', label: '数据可视化', route: '/dashboard/data-visualization' },
+      { key: 'knowledge-base', label: '知识库管理', route: '/dashboard/knowledge-base' }
     ]}
   )
 

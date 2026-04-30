@@ -125,6 +125,21 @@ const routes = [
                 path: 'data-analysis',
                 name: 'DashboardDataAnalysis',
                 component: () => import('../views/dashboard/DataAnalysis.vue')
+            },
+            {
+                path: 'smart-assistant',
+                name: 'DashboardSmartAssistant',
+                component: () => import('../views/dashboard/SmartAssistant.vue')
+            },
+            {
+                path: 'data-visualization',
+                name: 'DashboardDataVisualization',
+                component: () => import('../views/dashboard/DataVisualization.vue')
+            },
+            {
+                path: 'knowledge-base',
+                name: 'DashboardKnowledgeBase',
+                component: () => import('../views/dashboard/KnowledgeBase.vue')
             }
         ]
     },

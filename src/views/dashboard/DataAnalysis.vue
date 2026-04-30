@@ -185,25 +185,8 @@ const renderedAnalysis = computed(() =>
   currentResult.value?.analysisText ? marked.parse(currentResult.value.analysisText) : ''
 )
 
-// ===== 缓存 =====
-const CACHE_KEY = (tab) => `data_analysis_cache_${tab}`
+// ===== 缓存（仅缓存轻量任务状态以支持断线恢复，报告数据不落盘） =====
 const TASK_KEY  = (tab) => `data_analysis_task_${tab}`
-
-const saveResultCache = (tab, data) => {
-  localStorage.setItem(CACHE_KEY(tab), JSON.stringify({ data, savedAt: Date.now() }))
-}
-
-const loadResultCache = (tab) => {
-  try {
-    const raw = localStorage.getItem(CACHE_KEY(tab))
-    if (!raw) return null
-    const parsed = JSON.parse(raw)
-    if (Date.now() - parsed.savedAt > 24 * 60 * 60 * 1000) {
-      localStorage.removeItem(CACHE_KEY(tab)); return null
-    }
-    return parsed.data
-  } catch { return null }
-}
 
 const saveTaskCache = (tab, taskId, form) => {
   localStorage.setItem(TASK_KEY(tab), JSON.stringify({ taskId, form, savedAt: Date.now() }))
@@ -238,7 +221,6 @@ const pollStatus = async (tab) => {
     if (d.status === 'DONE') {
       stopPolling(tab)
       results.value[tab] = d.result
-      saveResultCache(tab, d.result)
       clearTaskCache(tab)
       task.taskId = null
       if (activeTab.value === tab) ElMessage.success('分析完成')
@@ -293,19 +275,16 @@ const handleCancelPolling = () => {
 const handleClearResult = () => {
   const tab = activeTab.value
   results.value[tab] = null
-  localStorage.removeItem(CACHE_KEY(tab))
 }
 
-const onTabChange = () => { /* tab 切换时自动显示对应缓存结果，无需额外操作 */ }
+const onTabChange = () => {}
 
-// ===== 初始化：恢复缓存 =====
+// ===== 初始化：恢复未完成的任务轮询，清理旧版本结果缓存 =====
 onMounted(() => {
   const tabs = ['short', 'monthly', 'yearly']
+  // 清理旧版本结果缓存（已不再存储报告内容）
+  tabs.forEach(t => localStorage.removeItem(`data_analysis_cache_${t}`))
   tabs.forEach(tab => {
-    // 恢复结果缓存
-    const cached = loadResultCache(tab)
-    if (cached) results.value[tab] = cached
-
     // 恢复任务缓存
     try {
       const raw = localStorage.getItem(TASK_KEY(tab))
