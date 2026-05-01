@@ -105,4 +105,11 @@ defineProps({
   0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
   40%           { transform: translateY(-6px); opacity: 1; }
 }
+@media (max-width: 640px) {
+  .ai-loading-card { padding: 1.5rem 1.5rem; min-width: 0; }
+  .ai-icon-ring { width: 48px; height: 48px; }
+  .ai-icon-svg { width: 24px; height: 24px; }
+  .ai-title { font-size: 0.9rem; }
+  .ai-subtitle { font-size: 0.75rem; }
+}
 </style>

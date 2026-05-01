@@ -776,6 +776,17 @@ onMounted(async () => {
   background: #cbd5e1;
   border-radius: 3px;
 }
+
+@media (max-width: 900px) {
+  .chat-sidebar { width: 240px; }
+}
+@media (max-width: 640px) {
+  .chat-layout { height: calc(100vh - 100px); border-radius: 0; }
+  .chat-sidebar { position: fixed; top: 0; left: 0; bottom: 0; z-index: 200; width: 260px; }
+  .chat-sidebar.sidebar-collapsed { width: 0; }
+  .chat-main { min-width: 0; }
+  .msg-bubble-assistant { max-width: 100% !important; padding: 0.75rem; }
+}
 </style>
 
 <!-- 非 scoped：popper 被 teleport 到 body，scoped 样式无法穿透 -->

@@ -27,7 +27,7 @@ onMounted(() => {
   window.addEventListener('resize', resize)
 
   // 粒子配置
-  const PARTICLE_COUNT = 80
+  const PARTICLE_COUNT = window.innerWidth < 640 ? 30 : 80
   const particles = Array.from({ length: PARTICLE_COUNT }, () => ({
     x: Math.random() * canvas.width,
     y: Math.random() * canvas.height,

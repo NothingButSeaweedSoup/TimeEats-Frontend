@@ -29,5 +29,7 @@ onUnmounted(() => {
 </script>
 
 <style>
-/* 全局样式可以放在这里 */
+/* 全局样式 */
+html, body { margin: 0; padding: 0; }
+#app { max-width: 100vw; overflow-x: hidden; }
 </style>

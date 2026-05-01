@@ -11,7 +11,7 @@
 
     <!-- 参数选择区 -->
     <el-card shadow="never" class="mb-4">
-      <div class="flex items-center gap-3" style="flex-wrap: nowrap">
+      <div class="analysis-params">
 
         <!-- 短期 -->
         <template v-if="activeTab === 'short'">
@@ -363,4 +363,15 @@ onUnmounted(() => {
 .markdown-body :deep(li) { margin: 0.25em 0; }
 .markdown-body :deep(strong) { color: #0f172a; }
 .markdown-body :deep(hr) { border: none; border-top: 1px solid #e2e8f0; margin: 1em 0; }
+
+.analysis-params { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+@media (max-width: 900px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .stats-grid { grid-template-columns: 1fr; gap: 0.5rem; }
+  .stat-card-item { padding: 0.75rem 0.5rem; }
+  .stat-card-value { font-size: 1.2rem; }
+  .range-tab { padding: 0.25rem 0.5rem; font-size: 0.72rem; }
+}
 </style>

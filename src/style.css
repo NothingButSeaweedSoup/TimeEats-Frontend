@@ -170,3 +170,16 @@ body {
   color: #0891b2 !important;
   stroke: #0891b2 !important;
 }
+
+/* ===== 响应式 ===== */
+
+/* Pad & 手机：认证卡片缩小内边距 */
+@media (max-width: 640px) {
+  .auth-page { padding: 1rem 0.75rem; align-items: flex-start; padding-top: 3rem; }
+  .auth-card { padding: 1.5rem 1.25rem; max-width: 100%; border-radius: 1rem; }
+  .auth-card .el-input__inner { font-size: 0.85rem; }
+  .auth-btn-primary { height: 42px; font-size: 0.9rem; }
+
+  .page-container { padding: 0.75rem; }
+  .page-header { font-size: 1.15rem; margin-bottom: 0.75rem; }
+}

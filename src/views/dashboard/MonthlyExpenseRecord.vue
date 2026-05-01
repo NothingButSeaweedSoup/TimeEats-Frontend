@@ -18,7 +18,7 @@
       </div>
 
       <!-- 已有记录统计 -->
-      <div v-if="record" class="grid gap-3 mb-5" style="grid-template-columns: repeat(4, 1fr)">
+      <div v-if="record" class="stats-grid-inline mb-5">
         <div class="stat-mini-card" v-for="item in statItems" :key="item.label">
           <div class="stat-mini-label">{{ item.label }}</div>
           <div class="stat-mini-value" :class="item.color">¥{{ item.value }}</div>
@@ -28,42 +28,42 @@
       <!-- 表单 -->
       <el-form :model="form" label-width="90px" label-position="left">
         <el-row :gutter="20">
-          <el-col :span="8">
+          <el-col :xs="24" :sm="12" :md="8">
             <el-form-item label="租金 (¥)">
               <el-input-number v-model="form.rent" :min="0" :precision="2" :step="500" style="width:100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :xs="24" :sm="12" :md="8">
             <el-form-item label="水费 (¥)">
               <el-input-number v-model="form.waterFee" :min="0" :precision="2" :step="50" style="width:100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :xs="24" :sm="12" :md="8">
             <el-form-item label="电费 (¥)">
               <el-input-number v-model="form.electricFee" :min="0" :precision="2" :step="50" style="width:100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :xs="24" :sm="12" :md="8">
             <el-form-item label="工资总额 (¥)">
               <el-input-number v-model="form.salaryTotal" :min="0" :precision="2" :step="1000" style="width:100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :xs="24" :sm="12" :md="8">
             <el-form-item label="税费 (¥)">
               <el-input-number v-model="form.taxesFee" :min="0" :precision="2" :step="100" style="width:100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :xs="24" :sm="12" :md="8">
             <el-form-item label="其他费用 (¥)">
               <el-input-number v-model="form.otherFee" :min="0" :precision="2" :step="100" style="width:100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="16">
+          <el-col :xs="24" :md="16">
             <el-form-item label="备注">
               <el-input v-model="form.remark" placeholder="备注（可选）" maxlength="100" show-word-limit />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :xs="24" :md="8">
             <el-form-item label="预计总支出">
               <span class="text-base font-bold text-orange-500">¥{{ previewTotal }}</span>
             </el-form-item>
@@ -154,4 +154,15 @@ onMounted(loadRecord)
 .stat-mini-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem 1rem; }
 .stat-mini-label { font-size: 0.75rem; color: #94a3b8; margin-bottom: 4px; }
 .stat-mini-value { font-size: 1.1rem; font-weight: 600; }
+
+.stats-grid-inline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+}
+@media (max-width: 640px) {
+  .stats-grid-inline { grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
+  .stat-mini-card { padding: 0.5rem 0.75rem; }
+  .stat-mini-value { font-size: 0.95rem; }
+}
 </style>

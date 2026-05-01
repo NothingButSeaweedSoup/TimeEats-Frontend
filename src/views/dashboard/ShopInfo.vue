@@ -107,4 +107,8 @@ onMounted(loadShopInfo)
 .info-card { border: 1px solid #e2e8f0 !important; border-radius: 0.875rem !important; }
 .card-header-row { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: #1e293b; }
 .card-icon { width: 18px; height: 18px; flex-shrink: 0; }
+@media (max-width: 640px) {
+  .page-container { padding: 0.75rem; }
+  .page-title { font-size: 1.1rem; }
+}
 </style>

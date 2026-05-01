@@ -4,7 +4,7 @@
 
     <!-- 筛选栏 -->
     <el-card shadow="never" class="mb-4">
-      <div class="flex items-center gap-2" style="flex-wrap: nowrap">
+      <div class="filter-bar">
         <el-date-picker v-model="startMonth" type="month" value-format="YYYY-MM"
           placeholder="开始月份" style="width: 150px; flex-shrink: 0" clearable @change="loadList" />
         <span class="text-slate-400" style="flex-shrink: 0">至</span>
@@ -68,32 +68,32 @@
           <span class="text-slate-700 font-medium">{{ editForm.expenseMonth }}</span>
         </el-form-item>
         <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="租金 (¥)">
               <el-input-number v-model="editForm.rent" :min="0" :precision="2" :step="500" style="width:100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="水费 (¥)">
               <el-input-number v-model="editForm.waterFee" :min="0" :precision="2" :step="50" style="width:100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="电费 (¥)">
               <el-input-number v-model="editForm.electricFee" :min="0" :precision="2" :step="50" style="width:100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="工资总额 (¥)">
               <el-input-number v-model="editForm.salaryTotal" :min="0" :precision="2" :step="1000" style="width:100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="税费 (¥)">
               <el-input-number v-model="editForm.taxesFee" :min="0" :precision="2" :step="100" style="width:100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="其他费用 (¥)">
               <el-input-number v-model="editForm.otherFee" :min="0" :precision="2" :step="100" style="width:100%" />
             </el-form-item>
@@ -204,3 +204,11 @@ const handleDelete = async (row) => {
 
 onMounted(loadList)
 </script>
+
+<style scoped>
+.filter-bar { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .filter-bar :deep(.el-date-editor) { width: 130px !important; }
+  .filter-bar :deep(.el-button) { font-size: 0.75rem; padding: 5px 10px; }
+}
+</style>

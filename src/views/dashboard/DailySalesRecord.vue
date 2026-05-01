@@ -21,7 +21,7 @@
       </div>
 
       <!-- 已有记录时展示统计 -->
-      <div v-if="todayRecord" class="grid grid-cols-2 gap-4 mb-6" style="grid-template-columns: repeat(4, 1fr)">
+      <div v-if="todayRecord" class="stats-grid-inline mb-6">
         <div class="stat-mini-card">
           <div class="stat-mini-label">总收入</div>
           <div class="stat-mini-value text-cyan-600">¥{{ todayRecord.totalIncome?.toFixed(2) ?? '-' }}</div>
@@ -45,12 +45,12 @@
       <!-- 表单 -->
       <el-form :model="form" label-width="100px" label-position="left">
         <el-row :gutter="24">
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="现金收入 (¥)">
               <el-input-number v-model="form.cash" :min="0" :precision="2" :step="100" style="width: 100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="线上支付 (¥)">
               <el-input-number v-model="form.onlinePayment" :min="0" :precision="2" :step="100" style="width: 100%" />
             </el-form-item>
@@ -142,4 +142,15 @@ onMounted(loadToday)
 }
 .stat-mini-label { font-size: 0.75rem; color: #94a3b8; margin-bottom: 4px; }
 .stat-mini-value { font-size: 1.1rem; font-weight: 600; }
+
+.stats-grid-inline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+@media (max-width: 640px) {
+  .stats-grid-inline { grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
+  .stat-mini-card { padding: 0.5rem 0.75rem; }
+  .stat-mini-value { font-size: 0.95rem; }
+}
 </style>

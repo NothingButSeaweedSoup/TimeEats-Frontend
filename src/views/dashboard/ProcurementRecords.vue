@@ -4,7 +4,7 @@
 
     <!-- 筛选栏 -->
     <el-card class="mb-4" shadow="never">
-      <div class="flex items-center gap-2" style="flex-wrap: nowrap">
+      <div class="filter-bar">
         <el-date-picker
           v-model="dateRange"
           type="daterange"
@@ -750,3 +750,24 @@ const handleExcelImport = async () => {
   finally { excelLoading.value = false }
 }
 </script>
+
+<style scoped>
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* 移动端表格横向滚动 */
+@media (max-width: 900px) {
+  .filter-bar { flex-wrap: wrap; }
+  .filter-bar > * { flex-shrink: 0; }
+}
+@media (max-width: 640px) {
+  .filter-bar { gap: 0.35rem; }
+  .filter-bar :deep(.el-date-editor) { width: 200px !important; }
+  .filter-bar :deep(.el-select) { width: 130px !important; }
+  .filter-bar :deep(.el-button) { font-size: 0.75rem; padding: 5px 10px; }
+}
+</style>

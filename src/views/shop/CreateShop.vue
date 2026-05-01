@@ -67,7 +67,7 @@
         <!-- 右侧：地图 -->
         <el-card shadow="never" class="shell-card">
           <p class="card-title">选择位置</p>
-          <div style="height: 560px; margin-top: 1.25rem">
+          <div class="map-container">
             <MapPicker v-model="mapLocation" @addressChange="handleAddressChange" />
           </div>
         </el-card>
@@ -228,5 +228,21 @@ onMounted(() => {
   border-radius: 0.5rem;
   padding: 0.5rem 0.75rem;
   margin-bottom: 0.5rem;
+}
+
+/* ===== 响应式 ===== */
+.map-container { margin-top: 1.25rem; }
+@media (min-width: 901px) { .map-container { height: 560px; } }
+@media (max-width: 900px) {
+  .shell-grid { grid-template-columns: 1fr; max-width: 520px; }
+  .shell-body { padding: 1.5rem 1rem; }
+  .map-container { height: 400px; margin-top: 1rem; }
+}
+@media (max-width: 640px) {
+  .shell-header { padding: 0 0.75rem; height: 52px; }
+  .shell-body { padding: 1rem 0.5rem; }
+  .card-title { font-size: 1rem; }
+  .coords-box { flex-direction: column; gap: 0.25rem; }
+  .map-container { height: 320px; }
 }
 </style>

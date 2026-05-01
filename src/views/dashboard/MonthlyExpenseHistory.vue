@@ -9,48 +9,48 @@
       </div>
       <el-form :model="form" label-width="90px" label-position="left">
         <el-row :gutter="20">
-          <el-col :span="8">
+          <el-col :xs="24" :sm="12" :md="8">
             <el-form-item label="月份">
               <el-date-picker v-model="form.expenseMonth" type="month" value-format="YYYY-MM"
                 placeholder="选择月份" :disabled-date="disableFuture" style="width:100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :xs="24" :sm="12" :md="8">
             <el-form-item label="租金 (¥)">
               <el-input-number v-model="form.rent" :min="0" :precision="2" :step="500" style="width:100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :xs="24" :sm="12" :md="8">
             <el-form-item label="水费 (¥)">
               <el-input-number v-model="form.waterFee" :min="0" :precision="2" :step="50" style="width:100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :xs="24" :sm="12" :md="8">
             <el-form-item label="电费 (¥)">
               <el-input-number v-model="form.electricFee" :min="0" :precision="2" :step="50" style="width:100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :xs="24" :sm="12" :md="8">
             <el-form-item label="工资总额 (¥)">
               <el-input-number v-model="form.salaryTotal" :min="0" :precision="2" :step="1000" style="width:100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :xs="24" :sm="12" :md="8">
             <el-form-item label="税费 (¥)">
               <el-input-number v-model="form.taxesFee" :min="0" :precision="2" :step="100" style="width:100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :xs="24" :sm="12" :md="8">
             <el-form-item label="其他费用 (¥)">
               <el-input-number v-model="form.otherFee" :min="0" :precision="2" :step="100" style="width:100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :xs="24" :sm="12" :md="8">
             <el-form-item label="预计总支出">
               <span class="text-base font-bold text-orange-500">¥{{ previewTotal }}</span>
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :xs="24" :sm="12" :md="8">
             <el-form-item label="备注">
               <el-input v-model="form.remark" placeholder="备注（可选）" maxlength="100" />
             </el-form-item>

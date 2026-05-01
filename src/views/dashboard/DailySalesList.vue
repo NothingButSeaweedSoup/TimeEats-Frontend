@@ -4,7 +4,7 @@
 
     <!-- 筛选栏 -->
     <el-card shadow="never" class="mb-4">
-      <div class="flex items-center gap-2" style="flex-wrap: nowrap">
+      <div class="filter-bar">
         <el-date-picker
           v-model="dateRange"
           type="daterange"
@@ -322,3 +322,11 @@ const handleExcelImport = async () => {
 
 onMounted(loadList)
 </script>
+
+<style scoped>
+.filter-bar { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .filter-bar :deep(.el-date-editor) { width: 200px !important; }
+  .filter-bar :deep(.el-button) { font-size: 0.75rem; padding: 5px 10px; }
+}
+</style>

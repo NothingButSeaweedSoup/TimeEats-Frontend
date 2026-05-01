@@ -248,4 +248,17 @@ onMounted(() => {
 
 .info-label { font-size: 0.78rem; color: #64748b; margin: 0 0 0.25rem; }
 .info-value  { font-size: 1.4rem; font-weight: 700; color: #0f172a; margin: 0; }
+
+/* ===== 响应式 ===== */
+@media (max-width: 900px) {
+  .shell-grid { grid-template-columns: 1fr; max-width: 520px; }
+  .shell-body { padding: 1.5rem 1rem; }
+}
+@media (max-width: 640px) {
+  .shell-header { padding: 0 0.75rem; height: 52px; }
+  .shell-body { padding: 1rem 0.5rem; }
+  .card-title { font-size: 1rem; }
+  .info-value  { font-size: 1.15rem; }
+  .shop-info-box { padding: 1rem; }
+}
 </style>

@@ -115,4 +115,8 @@ onMounted(() => {
 .page-title { font-size: 1.25rem; font-weight: 600; color: #0f172a; margin-bottom: 0.25rem; }
 .page-sub { font-size: 0.875rem; color: #94a3b8; margin-bottom: 1.5rem; }
 .form-card { border: 1px solid #e2e8f0 !important; border-radius: 0.875rem !important; }
+@media (max-width: 640px) {
+  .page-container { padding: 0.75rem; }
+  .page-title { font-size: 1.1rem; }
+}
 </style>

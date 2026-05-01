@@ -103,4 +103,8 @@ onMounted(() => {
 .danger-card { border: 1px solid #fecaca !important; border-radius: 0.875rem !important; }
 .warn-icon-wrap { display: flex; justify-content: center; margin-bottom: 1.5rem; }
 .warn-icon { width: 56px; height: 56px; color: #dc2626; }
+@media (max-width: 640px) {
+  .page-container { padding: 0.75rem; }
+  .page-title { font-size: 1.1rem; }
+}
 </style>

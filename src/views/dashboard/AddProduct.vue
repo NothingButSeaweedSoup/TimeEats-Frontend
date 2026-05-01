@@ -31,17 +31,17 @@
             <el-button link type="danger" @click="removeSpec(index)"><el-icon><Delete /></el-icon></el-button>
           </div>
           <el-row :gutter="12">
-            <el-col :span="8">
+            <el-col :xs="24" :sm="8">
               <el-form-item label="名称" label-width="40px">
                 <el-input v-model="spec.specName" placeholder="如: 大份" size="small" />
               </el-form-item>
             </el-col>
-            <el-col :span="8">
+            <el-col :xs="24" :sm="8">
               <el-form-item label="价格" label-width="40px">
                 <el-input v-model="spec.price" type="number" placeholder="0.00" size="small" />
               </el-form-item>
             </el-col>
-            <el-col :span="8">
+            <el-col :xs="24" :sm="8">
               <el-form-item label="单位" label-width="40px">
                 <el-input v-model="spec.unit" placeholder="如: 份" size="small" />
               </el-form-item>

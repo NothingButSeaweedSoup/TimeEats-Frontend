@@ -6,7 +6,7 @@
 
     <!-- 搜索栏 -->
     <el-card class="mb-4" shadow="never">
-      <div class="flex items-center gap-3">
+      <div class="filter-bar">
         <el-input
           v-model="searchKeyword"
           placeholder="搜索货物名称..."
@@ -199,3 +199,10 @@ const handleDelete = async (good) => {
 
 onMounted(() => { loadSuppliers(); loadGoods() })
 </script>
+
+<style scoped>
+.filter-bar { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .filter-bar :deep(.el-input) { max-width: 100% !important; }
+}
+</style>

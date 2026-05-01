@@ -10,7 +10,7 @@
       </div>
       <el-form :model="form" label-width="100px" label-position="left">
         <el-row :gutter="24">
-          <el-col :span="8">
+          <el-col :xs="24" :sm="8">
             <el-form-item label="日期">
               <el-date-picker
                 v-model="form.salesDate"
@@ -22,24 +22,24 @@
               />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :xs="24" :sm="8">
             <el-form-item label="现金收入 (¥)">
               <el-input-number v-model="form.cash" :min="0" :precision="2" :step="100" style="width: 100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :xs="24" :sm="8">
             <el-form-item label="线上支付 (¥)">
               <el-input-number v-model="form.onlinePayment" :min="0" :precision="2" :step="100" style="width: 100%" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="24">
-          <el-col :span="8">
+          <el-col :xs="24" :sm="8">
             <el-form-item label="预计总收入">
               <span class="text-base font-bold text-cyan-600">¥{{ (form.cash + form.onlinePayment).toFixed(2) }}</span>
             </el-form-item>
           </el-col>
-          <el-col :span="16">
+          <el-col :xs="24" :sm="16">
             <el-form-item label="备注">
               <el-input v-model="form.remark" placeholder="备注（可选）" maxlength="100" show-word-limit />
             </el-form-item>

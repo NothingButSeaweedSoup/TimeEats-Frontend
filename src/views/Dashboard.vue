@@ -4,21 +4,31 @@
     <!-- 顶部栏 -->
     <header class="dashboard-header">
       <div class="flex items-center gap-3">
-        <img src="/Logo_Cyan.png" alt="适时而食" class="w-9 h-9" />
-        <span class="font-semibold text-slate-700" style="font-size:0.95rem">
+        <!-- 汉堡菜单按钮（Pad/手机可见） -->
+        <button class="menu-toggle" @click="sidebarOpen = !sidebarOpen" aria-label="菜单">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path v-if="!sidebarOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            <path v-else stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+        <img src="/Logo_Cyan.png" alt="适时而食" class="logo-img" />
+        <span class="shop-name">
           <span v-if="shopInfo">{{ shopInfo.shopName }}</span>
           <span v-else class="text-slate-400">加载中...</span>
         </span>
       </div>
-      <div class="flex items-center gap-3">
-        <span class="text-sm text-slate-500">{{ authStore.user?.name }}</span>
-        <el-button size="small" @click="handleLogout" plain>退出账号</el-button>
+      <div class="flex items-center gap-2 md:gap-3">
+        <span class="user-name">{{ authStore.user?.name }}</span>
+        <el-button size="small" @click="handleLogout" plain class="logout-btn">退出</el-button>
       </div>
     </header>
 
+    <!-- 移动端侧边栏遮罩 -->
+    <div v-if="sidebarOpen" class="sidebar-overlay" @click="sidebarOpen = false" />
+
     <div class="dashboard-body">
       <!-- 侧边栏 -->
-      <aside class="dashboard-sidebar">
+      <aside :class="['dashboard-sidebar', sidebarOpen ? 'sidebar-open' : '']">
         <!-- 用户信息 -->
         <div class="sidebar-user">
           <div class="sidebar-avatar">
@@ -89,6 +99,7 @@ const currentMenu = ref('home')
 const hoveredMenu = ref(null)
 const selectedParentMenu = ref(null)
 const shopInfo = ref(null)
+const sidebarOpen = ref(false)
 
 const menuItems = computed(() => {
   const items = []
@@ -182,7 +193,7 @@ const updateMenuFromRoute = () => {
   }
 }
 
-watch(() => route.path, updateMenuFromRoute)
+watch(() => route.path, (val) => { updateMenuFromRoute(); sidebarOpen.value = false })
 
 onMounted(() => {
   if (!authStore.user?.shopId) {
@@ -202,6 +213,7 @@ onMounted(() => {
   flex-direction: column;
 }
 
+/* ====== Header ====== */
 .dashboard-header {
   position: fixed;
   top: 0; left: 0; right: 0;
@@ -212,16 +224,29 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   padding: 0 1.5rem;
-  z-index: 50;
+  z-index: 100;
   box-shadow: 0 1px 4px rgba(0,0,0,0.06);
 }
+.menu-toggle {
+  display: none;
+  background: none; border: none;
+  padding: 4px; cursor: pointer;
+  color: #475569; border-radius: 6px;
+}
+.menu-toggle:hover { background: #f1f5f9; }
+.logo-img { width: 36px; height: 36px; }
+.shop-name { font-size: 0.95rem; font-weight: 600; color: #1e293b; }
+.user-name { font-size: 0.875rem; color: #64748b; }
+.logout-btn { font-size: 0.8rem; }
 
+/* ====== Body ====== */
 .dashboard-body {
   display: flex;
   flex: 1;
   padding-top: 60px;
 }
 
+/* ====== Sidebar ====== */
 .dashboard-sidebar {
   width: 220px;
   background: white;
@@ -231,8 +256,12 @@ onMounted(() => {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
+  z-index: 90;
+  transition: transform 0.25s ease;
 }
-
+.sidebar-overlay {
+  display: none;
+}
 .sidebar-user {
   display: flex;
   align-items: center;
@@ -240,7 +269,6 @@ onMounted(() => {
   padding: 1.25rem 1rem;
   border-bottom: 1px solid #f1f5f9;
 }
-
 .sidebar-avatar {
   width: 40px; height: 40px;
   background: linear-gradient(135deg, #0891b2, #06b6d4);
@@ -248,7 +276,6 @@ onMounted(() => {
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
 }
-
 .sidebar-nav {
   padding: 0.75rem 0.625rem;
   display: flex;
@@ -256,6 +283,7 @@ onMounted(() => {
   gap: 2px;
 }
 
+/* Nav items */
 .nav-item {
   width: 100%;
   text-align: center;
@@ -269,7 +297,6 @@ onMounted(() => {
   border: none;
   background: transparent;
 }
-
 .nav-item:hover { background: #f8fafc; color: #0f172a; }
 .nav-item-active {
   background: linear-gradient(135deg, #0891b2, #06b6d4) !important;
@@ -277,7 +304,6 @@ onMounted(() => {
   box-shadow: 0 2px 8px rgba(6,182,212,0.3);
 }
 .nav-item-hover { background: #f0f9ff; color: #0891b2; }
-
 .nav-children {
   overflow: hidden;
   max-height: 0;
@@ -290,7 +316,6 @@ onMounted(() => {
   margin-top: 2px;
   margin-bottom: 2px;
 }
-
 .nav-child-item {
   width: 100%;
   text-align: center;
@@ -314,12 +339,61 @@ onMounted(() => {
   box-shadow: 0 2px 8px rgba(6,182,212,0.3);
 }
 
+/* ====== Main content ====== */
 .dashboard-main {
   flex: 1;
   margin-left: 220px;
   min-height: calc(100vh - 60px);
+  max-width: 100%;
 }
 
 .fade-enter-active, .fade-leave-active { transition: opacity 0.15s ease; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
+
+/* ====== Pad (≤1024px) ====== */
+@media (max-width: 1024px) {
+  .menu-toggle { display: flex; align-items: center; justify-content: center; }
+  .user-name { display: none; }
+  .logout-btn { font-size: 0.75rem; padding: 4px 10px; }
+  .shop-name { font-size: 0.85rem; }
+  .logo-img { width: 30px; height: 30px; }
+
+  .dashboard-sidebar {
+    transform: translateX(-100%);
+    box-shadow: 4px 0 16px rgba(0,0,0,0.1);
+  }
+  .dashboard-sidebar.sidebar-open {
+    transform: translateX(0);
+  }
+  .sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 85;
+    top: 60px;
+  }
+  .dashboard-main {
+    margin-left: 0;
+  }
+}
+
+/* ====== 手机 (≤640px) ====== */
+@media (max-width: 640px) {
+  .dashboard-header {
+    padding: 0 0.75rem;
+    height: 52px;
+  }
+  .dashboard-body { padding-top: 52px; }
+  .dashboard-sidebar {
+    width: 240px;
+    top: 52px;
+    font-size: 0.85rem;
+  }
+  .sidebar-overlay { top: 52px; }
+  .shop-name { font-size: 0.8rem; }
+  .logo-img { width: 26px; height: 26px; }
+  .logout-btn { padding: 3px 8px; font-size: 0.7rem; }
+  .dashboard-main { min-height: calc(100vh - 52px); }
+}
 </style>

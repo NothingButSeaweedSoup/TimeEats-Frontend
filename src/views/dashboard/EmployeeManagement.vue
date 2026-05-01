@@ -117,4 +117,10 @@ onMounted(() => {
 .emp-role { font-size: 0.85rem; color: #64748b; margin: 0; }
 .emp-phone { font-size: 0.8rem; color: #94a3b8; margin: 0.1rem 0 0; }
 .emp-action { flex-shrink: 0; }
+@media (max-width: 640px) {
+  .page-container { padding: 0.75rem; }
+  .page-title { font-size: 1.1rem; }
+  .employee-item { flex-wrap: wrap; gap: 0.5rem; }
+  .emp-action { width: 100%; }
+}
 </style>
