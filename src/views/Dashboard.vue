@@ -168,6 +168,14 @@ const menuItems = computed(() => {
     ]}
   )
 
+  if (authStore.isOwner) {
+    items.push({
+      key: 'operation-log', label: '操作日志', children: [
+        { key: 'operation-log-view', label: '操作记录', route: '/dashboard/operation-log' }
+      ]
+    })
+  }
+
   items.push({
     key: 'account-management', label: '账号管理', children: [
       { key: 'account-profile', label: '修改信息', route: '/dashboard/account-profile' },

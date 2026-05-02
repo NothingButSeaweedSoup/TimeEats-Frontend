@@ -32,7 +32,7 @@ import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useAuthStore } from '../../stores/auth'
 import request from '../../utils/request'
-import { downloadExcel } from '../../utils/exportExcel'
+import { downloadExcel, logExport } from '../../utils/exportExcel'
 
 const authStore = useAuthStore()
 const shopName = ref('店铺')
@@ -76,10 +76,12 @@ function onSelect(rows) { selected.value = rows }
 function exportSelected() {
   const fn = fileName('商品数据')
   downloadExcel(selected.value.map(p => ({ ID: p.id, 商品名: p.name, 规格: (p.specs || []).map(s => s.name + ' ¥' + s.price).join('; ') })), fn)
+  logExport(authStore.user.shopId, '导出商品数据')
 }
 function exportAll() {
   const fn = fileName('商品数据')
   downloadExcel(displayList.value.map(p => ({ ID: p.id, 商品名: p.name, 规格: (p.specs || []).map(s => s.name + ' ¥' + s.price).join('; ') })), fn)
+  logExport(authStore.user.shopId, '导出全部商品数据')
 }
 
 function fileName(name) {

@@ -40,7 +40,7 @@ import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useAuthStore } from '../../stores/auth'
 import request from '../../utils/request'
-import { downloadExcel } from '../../utils/exportExcel'
+import { downloadExcel, logExport } from '../../utils/exportExcel'
 
 const authStore = useAuthStore()
 const shopName = ref('店铺')
@@ -103,11 +103,11 @@ function filterData() {
 function onSelect(rows) { selected.value = rows }
 function exportSelected() {
   const fn = fileName('进货记录')
-  downloadExcel(selected.value.map(p => ({ ID: p.id, 货物: p.goodName, 数量: p.num, 单价: p.perPrice, 总价: p.totalPrice, 日期: p.purchaseDate })), fn)
+  downloadExcel(selected.value.map(p => ({ ID: p.id, 货物: p.goodName, 数量: p.num, 单价: p.perPrice, 总价: p.totalPrice, 日期: p.purchaseDate })), fn); logExport(authStore.user.shopId, '导出进货记录')
 }
 function exportAll() {
   const fn = fileName('进货记录')
-  downloadExcel(displayList.value.map(p => ({ ID: p.id, 货物: p.goodName, 数量: p.num, 单价: p.perPrice, 总价: p.totalPrice, 日期: p.purchaseDate })), fn)
+  downloadExcel(displayList.value.map(p => ({ ID: p.id, 货物: p.goodName, 数量: p.num, 单价: p.perPrice, 总价: p.totalPrice, 日期: p.purchaseDate })), fn); logExport(authStore.user.shopId, '导出全部进货记录')
 }
 </script>
 

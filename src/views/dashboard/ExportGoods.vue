@@ -31,7 +31,7 @@ import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useAuthStore } from '../../stores/auth'
 import request from '../../utils/request'
-import { downloadExcel } from '../../utils/exportExcel'
+import { downloadExcel, logExport } from '../../utils/exportExcel'
 
 const authStore = useAuthStore()
 const shopName = ref('店铺')
@@ -84,11 +84,11 @@ function filterData() {
 function onSelect(rows) { selected.value = rows }
 function exportSelected() {
   const fn = fileName('货物列表')
-  downloadExcel(selected.value.map(g => ({ ID: g.id, 货物名: g.name, 供应商: g.supplierName })), fn)
+  downloadExcel(selected.value.map(g => ({ ID: g.id, 货物名: g.name, 供应商: g.supplierName })), fn); logExport(authStore.user.shopId, '导出货物列表')
 }
 function exportAll() {
   const fn = fileName('货物列表')
-  downloadExcel(displayList.value.map(g => ({ ID: g.id, 货物名: g.name, 供应商: g.supplierName })), fn)
+  downloadExcel(displayList.value.map(g => ({ ID: g.id, 货物名: g.name, 供应商: g.supplierName })), fn); logExport(authStore.user.shopId, '导出全部货物列表')
 }
 </script>
 

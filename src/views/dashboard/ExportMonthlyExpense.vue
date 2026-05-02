@@ -46,7 +46,7 @@ import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useAuthStore } from '../../stores/auth'
 import request from '../../utils/request'
-import { downloadExcel } from '../../utils/exportExcel'
+import { downloadExcel, logExport } from '../../utils/exportExcel'
 
 const authStore = useAuthStore()
 const shopName = ref('店铺')
@@ -88,11 +88,11 @@ async function loadData() {
 function onSelect(rows) { selected.value = rows }
 function exportSelected() {
   const fn = fileName('月度支出')
-  downloadExcel(selected.value.map(e => ({ 月份: e.expenseMonth, 租金: e.rent, 水费: e.waterFee, 电费: e.electricFee, 工资: e.salaryTotal, 税费: e.taxesFee, 其他: e.otherFee, 合计: e.totalExpense })), fn)
+  downloadExcel(selected.value.map(e => ({ 月份: e.expenseMonth, 租金: e.rent, 水费: e.waterFee, 电费: e.electricFee, 工资: e.salaryTotal, 税费: e.taxesFee, 其他: e.otherFee, 合计: e.totalExpense })), fn); logExport(authStore.user.shopId, '导出月度支出')
 }
 function exportAll() {
   const fn = fileName('月度支出')
-  downloadExcel(displayList.value.map(e => ({ 月份: e.expenseMonth, 租金: e.rent, 水费: e.waterFee, 电费: e.electricFee, 工资: e.salaryTotal, 税费: e.taxesFee, 其他: e.otherFee, 合计: e.totalExpense })), fn)
+  downloadExcel(displayList.value.map(e => ({ 月份: e.expenseMonth, 租金: e.rent, 水费: e.waterFee, 电费: e.electricFee, 工资: e.salaryTotal, 税费: e.taxesFee, 其他: e.otherFee, 合计: e.totalExpense })), fn); logExport(authStore.user.shopId, '导出全部月度支出')
 }
 </script>
 

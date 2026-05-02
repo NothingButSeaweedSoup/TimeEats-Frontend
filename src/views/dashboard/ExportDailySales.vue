@@ -48,7 +48,7 @@ import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useAuthStore } from '../../stores/auth'
 import request from '../../utils/request'
-import { downloadExcel } from '../../utils/exportExcel'
+import { downloadExcel, logExport } from '../../utils/exportExcel'
 
 const authStore = useAuthStore()
 const shopName = ref('店铺')
@@ -96,11 +96,11 @@ async function loadData() {
 function onSelect(rows) { selected.value = rows }
 function exportSelected() {
   const fn = fileName('日销数据')
-  downloadExcel(selected.value.map(s => ({ 日期: s.salesDate, 现金: s.cash, 线上: s.onlinePayment, 总收入: s.totalIncome, 总支出: s.totalExpenditure, 结余: s.balance })), fn)
+  downloadExcel(selected.value.map(s => ({ 日期: s.salesDate, 现金: s.cash, 线上: s.onlinePayment, 总收入: s.totalIncome, 总支出: s.totalExpenditure, 结余: s.balance })), fn); logExport(authStore.user.shopId, '导出日销数据')
 }
 function exportAll() {
   const fn = fileName('日销数据')
-  downloadExcel(displayList.value.map(s => ({ 日期: s.salesDate, 现金: s.cash, 线上: s.onlinePayment, 总收入: s.totalIncome, 总支出: s.totalExpenditure, 结余: s.balance })), fn)
+  downloadExcel(displayList.value.map(s => ({ 日期: s.salesDate, 现金: s.cash, 线上: s.onlinePayment, 总收入: s.totalIncome, 总支出: s.totalExpenditure, 结余: s.balance })), fn); logExport(authStore.user.shopId, '导出全部日销数据')
 }
 </script>
 

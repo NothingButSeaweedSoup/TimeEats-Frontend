@@ -195,6 +195,11 @@ const routes = [
                 path: 'account-leave-shop',
                 name: 'DashboardAccountLeaveShop',
                 component: () => import('../views/dashboard/AccountLeaveShop.vue')
+            },
+            {
+                path: 'operation-log',
+                name: 'DashboardOperationLog',
+                component: () => import('../views/dashboard/OperationLog.vue')
             }
         ]
     },
