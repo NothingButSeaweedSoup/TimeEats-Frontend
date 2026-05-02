@@ -46,6 +46,20 @@
             placeholder="选择年份" style="width: 145px; flex-shrink: 0" />
         </template>
 
+        <span class="text-sm text-slate-500 whitespace-nowrap">AI 模型</span>
+        <el-select v-model="selectedModel" style="width: 210px; flex-shrink: 0" :disabled="!!currentTask.taskId">
+          <el-option
+            v-for="m in modelOptions"
+            :key="m.value"
+            :label="m.label"
+            :value="m.value"
+          >
+            <div class="model-option">
+              <div class="model-option-name">{{ m.label }}</div>
+              <div class="model-option-desc">{{ m.desc }}</div>
+            </div>
+          </el-option>
+        </el-select>
         <el-button type="primary" :loading="submitting" :disabled="!!currentTask.taskId"
           style="flex-shrink: 0" @click="handleSubmit">
           <el-icon class="mr-1"><DataAnalysis /></el-icon>开始分析
@@ -153,6 +167,14 @@ const today = new Date().toISOString().slice(0, 10)
 const thisMonth = today.slice(0, 7)
 const thisYear = today.slice(0, 4)
 
+const selectedModel = ref(localStorage.getItem('analysis-preferred-model') || 'primary')
+const modelOptions = [
+  { value: 'primary',    label: '主力模型',    desc: 'DeepSeek-V4-Flash · 综合能力强' },
+  { value: 'fast',       label: '快速模型',    desc: 'MiniMax-M2.5 · 速度快成本低' },
+  { value: 'economical', label: '性价比模型',  desc: 'DeepSeek-V3.2 · 高性价比' },
+  { value: 'premium',    label: '高级模型',    desc: 'GLM-4.7 · 质量最优' },
+]
+
 // 各 tab 的表单参数
 const shortForm = ref({ date: today, rangeType: '7d' })
 const monthlyForm = ref({ yearMonth: thisMonth, rangeType: '1m' })
@@ -218,7 +240,7 @@ const pollStatus = async (tab) => {
     task.status = d.status
     task.position = d.position ?? 0
 
-    if (d.status === 'DONE') {
+    if (d.status === 'COMPLETED') {
       stopPolling(tab)
       results.value[tab] = d.result
       clearTaskCache(tab)
@@ -230,7 +252,12 @@ const pollStatus = async (tab) => {
       task.taskId = null
       if (activeTab.value === tab) ElMessage.error(d.errorMessage || '分析失败，请重试')
     }
-  } catch { /* 网络抖动静默忽略 */ }
+  } catch {
+    // 网络错误或任务已过期，停止轮询并清理
+    stopPolling(tab)
+    clearTaskCache(tab)
+    task.taskId = null
+  }
 }
 
 // ===== 提交 =====
@@ -241,13 +268,13 @@ const handleSubmit = async () => {
     let url, body
     if (tab === 'short') {
       url = `/api/shops/${authStore.user.shopId}/analysis/submit/short`
-      body = { date: shortForm.value.date, rangeType: shortForm.value.rangeType, modelType: 'primary' }
+      body = { date: shortForm.value.date, rangeType: shortForm.value.rangeType, modelType: selectedModel.value }
     } else if (tab === 'monthly') {
       url = `/api/shops/${authStore.user.shopId}/analysis/submit/monthly`
-      body = { yearMonth: monthlyForm.value.yearMonth, rangeType: monthlyForm.value.rangeType, modelType: 'primary' }
+      body = { yearMonth: monthlyForm.value.yearMonth, rangeType: monthlyForm.value.rangeType, modelType: selectedModel.value }
     } else {
       url = `/api/shops/${authStore.user.shopId}/analysis/submit/yearly`
-      body = { year: Number(yearlyForm.value.year), modelType: 'primary' }
+      body = { year: Number(yearlyForm.value.year), modelType: selectedModel.value }
     }
 
     const res = await request.post(url, body)
@@ -277,6 +304,8 @@ const handleClearResult = () => {
   results.value[tab] = null
 }
 
+watch(selectedModel, (v) => localStorage.setItem('analysis-preferred-model', v))
+
 const onTabChange = () => {}
 
 // ===== 初始化：恢复未完成的任务轮询，清理旧版本结果缓存 =====
@@ -285,11 +314,15 @@ onMounted(() => {
   // 清理旧版本结果缓存（已不再存储报告内容）
   tabs.forEach(t => localStorage.removeItem(`data_analysis_cache_${t}`))
   tabs.forEach(tab => {
-    // 恢复任务缓存
+    // 恢复任务缓存（超过 30 分钟的视为已过期，直接清理）
     try {
       const raw = localStorage.getItem(TASK_KEY(tab))
       if (raw) {
         const t = JSON.parse(raw)
+        if (Date.now() - t.savedAt > 30 * 60 * 1000) {
+          clearTaskCache(tab)
+          return
+        }
         tasks.value[tab].taskId = t.taskId
         startPolling(tab)
       }
@@ -363,8 +396,14 @@ onUnmounted(() => {
 .markdown-body :deep(li) { margin: 0.25em 0; }
 .markdown-body :deep(strong) { color: #0f172a; }
 .markdown-body :deep(hr) { border: none; border-top: 1px solid #e2e8f0; margin: 1em 0; }
+.markdown-body :deep(table) { width: 100%; border-collapse: collapse; margin: 0.75em 0; font-size: 0.82rem; }
+.markdown-body :deep(th) { background: #f1f5f9; padding: 0.5em 0.75em; text-align: left; font-weight: 600; border: 1px solid #e2e8f0; }
+.markdown-body :deep(td) { padding: 0.4em 0.75em; border: 1px solid #e2e8f0; }
+.markdown-body :deep(blockquote) { border-left: 3px solid #0891b2; padding-left: 1em; margin: 0.75em 0; color: #475569; }
 
 .analysis-params { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.model-option-name { font-size: 0.82rem; font-weight: 500; color: #1e293b; }
+.model-option-desc { font-size: 0.7rem; color: #94a3b8; margin-top: 1px; }
 @media (max-width: 900px) {
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
 }
