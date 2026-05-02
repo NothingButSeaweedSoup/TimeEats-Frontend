@@ -1,9 +1,12 @@
 <template>
   <div class="page">
-    <h2>退出店铺</h2>
+    <div class="page-hd"><h2>退出店铺</h2></div>
     <el-card shadow="never" class="form-card">
-      <p class="warn">退出店铺后，您将无法再访问该店铺的任何数据。如需恢复请联系店主重新添加。</p>
-      <el-button type="danger" @click="leave" :loading="loading">确认退出店铺</el-button>
+      <div class="leave-content">
+        <div class="leave-icon">⚠️</div>
+        <p class="leave-warn">退出店铺后，您将无法访问该店铺的任何数据。如需恢复请联系店主重新添加。</p>
+        <el-button type="danger" @click="leave" :loading="loading" size="large">确认退出店铺</el-button>
+      </div>
     </el-card>
   </div>
 </template>
@@ -20,12 +23,9 @@ const loading = ref(false)
 async function leave() {
   try {
     await ElMessageBox.confirm('确定要退出当前店铺吗？此操作不可撤销。', '确认退出', {
-      confirmButtonText: '确定退出',
-      cancelButtonText: '取消',
-      type: 'warning'
+      confirmButtonText: '确定退出', cancelButtonText: '取消', type: 'warning'
     })
   } catch { return }
-
   loading.value = true
   try {
     const res = await request({ url: '/api/user/leave-shop', method: 'post' })
@@ -42,8 +42,11 @@ async function leave() {
 </script>
 
 <style scoped>
-.page { padding: 1.5rem; max-width: 500px; }
-.page h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem; }
-.form-card { border: 1px solid #e2e8f0 !important; border-radius: 0.875rem !important; padding: 1.5rem; }
-.warn { color: #dc2626; font-size: 0.9rem; margin-bottom: 1rem; }
+.page { padding: 1.5rem 2.5rem; max-width: 640px; margin: 0 auto; }
+.page-hd { text-align: center; margin-bottom: 1.25rem; }
+.page-hd h2 { font-size: 1.25rem; font-weight: 600; color: #0f172a; }
+.form-card { border: 1px solid #e2e8f0 !important; border-radius: 0.875rem !important; }
+.leave-content { text-align: center; padding: 1rem 0; }
+.leave-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+.leave-warn { color: #dc2626; font-size: 0.9rem; margin-bottom: 1.5rem; line-height: 1.6; }
 </style>
