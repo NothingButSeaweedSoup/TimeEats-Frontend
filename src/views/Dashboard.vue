@@ -151,6 +151,7 @@ const menuItems = computed(() => {
       { key: 'data-analysis-main', label: '数据分析', route: '/dashboard/data-analysis' },
       { key: 'smart-assistant', label: '智能助手', route: '/dashboard/smart-assistant' },
       { key: 'data-visualization', label: '数据可视化', route: '/dashboard/data-visualization' },
+      { key: 'breakeven-analysis', label: '盈亏平衡分析', route: '/dashboard/breakeven-analysis' },
       { key: 'knowledge-base', label: '知识库管理', route: '/dashboard/knowledge-base' }
     ]}
   )

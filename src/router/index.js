@@ -140,6 +140,11 @@ const routes = [
                 path: 'knowledge-base',
                 name: 'DashboardKnowledgeBase',
                 component: () => import('../views/dashboard/KnowledgeBase.vue')
+            },
+            {
+                path: 'breakeven-analysis',
+                name: 'DashboardBreakevenAnalysis',
+                component: () => import('../views/dashboard/BreakevenAnalysis.vue')
             }
         ]
     },

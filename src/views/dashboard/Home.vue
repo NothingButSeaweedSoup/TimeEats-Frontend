@@ -58,14 +58,33 @@
 
       </div>
 
-      <!-- 右侧：快速入口 -->
+      <!-- 右侧：天气 + 快速入口 -->
       <div class="home-right">
+        <!-- 天气卡片 -->
+        <div class="weather-location" v-if="weatherLocation">{{ weatherLocation }} · 天气</div>
+        <div class="weather-row" v-if="weatherDays.length">
+          <div class="weather-day" v-for="(w, idx) in weatherDays" :key="idx">
+            <div class="weather-date">{{ w.label }}</div>
+            <img class="weather-icon" :src="'/weather/' + w.icon + '.svg'" :alt="w.desc" />
+            <div class="weather-desc">{{ w.desc }}</div>
+            <div class="weather-temp">{{ w.high }}° / {{ w.low }}°</div>
+          </div>
+        </div>
+        <div class="weather-row weather-empty" v-else-if="weatherEmpty">
+          <span>缺少店铺经纬度，</span>
+          <el-link type="primary" @click="router.push('/dashboard/shop-info-update')">去设置</el-link>
+        </div>
+        <div class="weather-row weather-loading" v-else>
+          <el-skeleton :rows="2" animated />
+        </div>
+
+        <!-- 快速入口 -->
+        <div class="quick-entries">
         <el-card
           v-for="entry in quickEntries"
           :key="entry.key"
           class="quick-item"
           shadow="never"
-          style="height: 100%"
           @click="handleQuickEntry(entry)"
         >
           <div class="quick-icon-wrap" :style="{ background: entry.iconBg }">
@@ -78,6 +97,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
           </svg>
         </el-card>
+        </div>
       </div>
 
     </div>
@@ -96,6 +116,9 @@ const router = useRouter()
 const authStore = useAuthStore()
 const monthlyStats = ref(null)
 const weeklyChartData = ref([])
+const weatherDays = ref([])
+const weatherEmpty = ref(false)
+const weatherLocation = ref('')
 const animatedProfitMarginValue = ref(0)
 const animatedTotalIncome = ref(0)
 const animatedTotalExpenditure = ref(0)
@@ -200,7 +223,22 @@ const handleQuickEntry = (entry) => {
   else ElMessage.info(`${entry.label} 功能开发中`)
 }
 
-onMounted(loadStats)
+const loadWeather = async () => {
+  try {
+    const res = await request({ url: '/api/weather/daily', method: 'get', params: { shopId: authStore.user.shopId } })
+    if (res.code === 200 && res.data?.days?.length) {
+      weatherLocation.value = res.data.location || ''
+      weatherDays.value = res.data.days
+    } else {
+      weatherEmpty.value = true
+    }
+  } catch (e) {
+    console.error('[天气] 获取失败:', e)
+    weatherEmpty.value = true
+  }
+}
+
+onMounted(() => { loadStats(); loadWeather() })
 </script>
 
 <style scoped>
@@ -328,6 +366,50 @@ onMounted(loadStats)
   display: flex;
   flex-direction: column;
   gap: 0.875rem;
+}
+
+/* ====== 天气卡片 ====== */
+.weather-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+.weather-location { font-size: 0.8rem; color: #64748b; font-weight: 500; margin-bottom: -0.25rem; }
+.weather-loading { padding: 0.5rem 0; }
+.weather-empty {
+  padding: 0.75rem 1rem;
+  font-size: 0.8rem;
+  color: #64748b;
+  background: #f8fafc;
+  border: 1px dashed #e2e8f0;
+  border-radius: 0.75rem;
+  align-items: center;
+  justify-content: center;
+}
+.weather-day {
+  flex: 1;
+  text-align: center;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.875rem;
+  padding: 0.75rem 0.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+.weather-date { font-size: 0.72rem; color: #64748b; font-weight: 500; }
+.weather-icon { width: 2.2rem; height: 2.2rem; }
+.weather-desc { font-size: 0.78rem; color: #334155; font-weight: 500; }
+.weather-temp { font-size: 0.72rem; color: #94a3b8; }
+
+/* ====== 快速入口 ====== */
+.quick-entries {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-height: 0;
 }
 
 .quick-item {
