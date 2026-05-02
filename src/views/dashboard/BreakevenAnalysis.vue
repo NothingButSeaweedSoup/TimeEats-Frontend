@@ -175,10 +175,10 @@ function renderChart(dates, revenues, breakeven, totalDays) {
     },
     legend: {
       data: ['日收入', '保本线'],
-      bottom: 6,
+      orient: 'vertical', right: 10, top: 'center',
       textStyle: { color: '#64748b', fontSize: 12 }
     },
-    grid: { left: 18, right: 24, top: 24, bottom: 44 },
+    grid: { left: 18, right: 80, top: 24, bottom: 32 },
     xAxis: {
       type: 'category', data: allDates,
       axisLine: { lineStyle: { color: '#e2e8f0' } },

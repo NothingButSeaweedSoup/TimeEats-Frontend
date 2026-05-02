@@ -54,7 +54,6 @@
           <div
             v-for="menu in menuItems"
             :key="menu.key"
-            class="nav-group"
             @mouseenter="hoveredMenu = menu.key"
             @mouseleave="hoveredMenu = null"
           >
@@ -303,6 +302,8 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  flex: 1;
+  overflow-y: auto;
 }
 
 /* Nav items */
@@ -326,25 +327,17 @@ onMounted(() => {
   box-shadow: 0 2px 8px rgba(6,182,212,0.3);
 }
 .nav-item-hover { background: #f0f9ff; color: #0891b2; }
-.nav-group { position: relative; }
 .nav-children {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 0.5rem;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  padding: 0.375rem;
-  z-index: 100;
+  overflow: hidden;
+  max-height: 0;
   opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s ease;
+  transition: max-height 0.25s ease, opacity 0.2s ease, margin 0.2s;
 }
 .nav-children-open {
+  max-height: 300px;
   opacity: 1;
-  pointer-events: auto;
+  margin-top: 2px;
+  margin-bottom: 2px;
 }
 .nav-child-item {
   width: 100%;
