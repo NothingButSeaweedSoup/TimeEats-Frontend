@@ -145,6 +145,56 @@ const routes = [
                 path: 'breakeven-analysis',
                 name: 'DashboardBreakevenAnalysis',
                 component: () => import('../views/dashboard/BreakevenAnalysis.vue')
+            },
+            {
+                path: 'export-products',
+                name: 'DashboardExportProducts',
+                component: () => import('../views/dashboard/ExportProducts.vue')
+            },
+            {
+                path: 'export-suppliers',
+                name: 'DashboardExportSuppliers',
+                component: () => import('../views/dashboard/ExportSuppliers.vue')
+            },
+            {
+                path: 'export-goods',
+                name: 'DashboardExportGoods',
+                component: () => import('../views/dashboard/ExportGoods.vue')
+            },
+            {
+                path: 'export-procurement',
+                name: 'DashboardExportProcurement',
+                component: () => import('../views/dashboard/ExportProcurement.vue')
+            },
+            {
+                path: 'export-daily-sales',
+                name: 'DashboardExportDailySales',
+                component: () => import('../views/dashboard/ExportDailySales.vue')
+            },
+            {
+                path: 'export-monthly-expense',
+                name: 'DashboardExportMonthlyExpense',
+                component: () => import('../views/dashboard/ExportMonthlyExpense.vue')
+            },
+            {
+                path: 'data-export-chart',
+                name: 'DashboardDataExportChart',
+                component: () => import('../views/dashboard/DataExportChart.vue')
+            },
+            {
+                path: 'account-profile',
+                name: 'DashboardAccountProfile',
+                component: () => import('../views/dashboard/AccountProfile.vue')
+            },
+            {
+                path: 'account-password',
+                name: 'DashboardAccountPassword',
+                component: () => import('../views/dashboard/AccountPassword.vue')
+            },
+            {
+                path: 'account-leave-shop',
+                name: 'DashboardAccountLeaveShop',
+                component: () => import('../views/dashboard/AccountLeaveShop.vue')
             }
         ]
     },

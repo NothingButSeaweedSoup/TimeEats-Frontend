@@ -54,6 +54,7 @@
           <div
             v-for="menu in menuItems"
             :key="menu.key"
+            class="nav-group"
             @mouseenter="hoveredMenu = menu.key"
             @mouseleave="hoveredMenu = null"
           >
@@ -153,6 +154,26 @@ const menuItems = computed(() => {
       { key: 'data-visualization', label: '数据可视化', route: '/dashboard/data-visualization' },
       { key: 'breakeven-analysis', label: '盈亏平衡分析', route: '/dashboard/breakeven-analysis' },
       { key: 'knowledge-base', label: '知识库管理', route: '/dashboard/knowledge-base' }
+    ]}
+  )
+
+  items.push({
+    key: 'data-export', label: '数据导出', children: [
+      { key: 'export-products', label: '商品数据', route: '/dashboard/export-products' },
+      { key: 'export-suppliers', label: '供应商列表', route: '/dashboard/export-suppliers' },
+      { key: 'export-goods', label: '货物列表', route: '/dashboard/export-goods' },
+      { key: 'export-procurement', label: '进货记录', route: '/dashboard/export-procurement' },
+      { key: 'export-daily-sales', label: '日销数据', route: '/dashboard/export-daily-sales' },
+      { key: 'export-monthly', label: '月度数据', route: '/dashboard/export-monthly-expense' },
+      { key: 'export-chart', label: '数据趋势图', route: '/dashboard/data-export-chart' }
+    ]}
+  )
+
+  items.push({
+    key: 'account-management', label: '账号管理', children: [
+      { key: 'account-profile', label: '修改信息', route: '/dashboard/account-profile' },
+      { key: 'account-password', label: '修改密码', route: '/dashboard/account-password' },
+      ...(authStore.isOwner ? [] : [{ key: 'account-leave-shop', label: '退出店铺', route: '/dashboard/account-leave-shop' }])
     ]}
   )
 
@@ -305,17 +326,25 @@ onMounted(() => {
   box-shadow: 0 2px 8px rgba(6,182,212,0.3);
 }
 .nav-item-hover { background: #f0f9ff; color: #0891b2; }
+.nav-group { position: relative; }
 .nav-children {
-  overflow: hidden;
-  max-height: 0;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  padding: 0.375rem;
+  z-index: 100;
   opacity: 0;
-  transition: max-height 0.25s ease, opacity 0.2s ease, margin 0.2s;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
 }
 .nav-children-open {
-  max-height: 200px;
   opacity: 1;
-  margin-top: 2px;
-  margin-bottom: 2px;
+  pointer-events: auto;
 }
 .nav-child-item {
   width: 100%;

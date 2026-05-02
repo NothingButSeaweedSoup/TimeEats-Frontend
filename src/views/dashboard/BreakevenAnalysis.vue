@@ -232,7 +232,7 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.bea-page { padding: 0; max-width: 90%; margin: 0 auto; }
+.bea-page { padding: 1.5rem; max-width: 90%; margin: 0 auto; }
 
 /* 头部 */
 .bea-header {
