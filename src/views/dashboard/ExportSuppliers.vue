@@ -3,7 +3,10 @@
     <div class="xp-hd"><h2>供应商列表导出</h2></div>
     <el-card shadow="never" class="xp-card">
       <div class="xp-bar">
-        <el-input v-model="keyword" placeholder="搜索供应商" clearable style="width:220px" @input="filterData" />
+        <div class="flex gap-2 items-center">
+          <span class="xp-label">供应商名</span>
+          <el-input v-model="keyword" placeholder="输入搜索" clearable style="width:180px" @input="filterData" />
+        </div>
         <div class="xp-acts">
           <el-button type="primary" :disabled="selected.length === 0" @click="exportSelected">导出选中 ({{ selected.length }})</el-button>
           <el-button @click="exportAll">导出全部</el-button>
@@ -69,7 +72,11 @@ function exportAll() {
 
 <style scoped>
 .xp { padding: 1.5rem 2.5rem; display: flex; flex-direction: column; align-items: center; }
-.xp-card { width: fit-content; margin: 0 auto; }
+.xp-hd { text-align: center; }
+.xp-card { width: fit-content !important; max-width: 100%; margin: 0 auto; border: 1px solid #e2e8f0 !important; border-radius: 0.875rem !important; }
+.xp-label { font-size: 0.8rem; color: #64748b; white-space: nowrap; }
+.xp-card :deep(.el-card__body) { display: flex; flex-direction: column; align-items: center; }
+.xp-card :deep(.el-table) { width: auto !important; }
 .xp :deep(.el-table th) { text-align: center; }
 .xp :deep(.el-table td) { text-align: center; }
 .xp :deep(.el-table .el-table__cell[class*="right"]) { text-align: right; }

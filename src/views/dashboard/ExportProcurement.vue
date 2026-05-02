@@ -4,8 +4,14 @@
     <el-card shadow="never" class="xp-card">
       <div class="xp-bar">
         <div class="flex gap-2 items-center">
+          <span class="xp-label">日期</span>
           <el-date-picker v-model="dateRange" type="daterange" range-separator="~" start-placeholder="开始" end-placeholder="结束" format="YYYY-MM-DD" value-format="YYYY-MM-DD" @change="filterData" />
-          <el-input v-model="keyword" placeholder="搜索货物名" clearable style="width:160px" @input="filterData" />
+          <span class="xp-label">货物</span>
+          <el-input v-model="keyword" placeholder="输入搜索" clearable style="width:140px" @input="filterData" />
+          <span class="xp-label">供应商</span>
+          <el-select v-model="supplierFilter" placeholder="全部" clearable filterable style="width:160px" @change="filterData">
+            <el-option v-for="s in suppliers" :key="s.id" :label="s.name" :value="s.id" />
+          </el-select>
         </div>
         <div class="xp-acts">
           <el-button type="primary" :disabled="selected.length === 0" @click="exportSelected">导出选中 ({{ selected.length }})</el-button>
@@ -45,6 +51,9 @@ const selected = ref([])
 const dateRange = ref(null)
 const keyword = ref('')
 const goodMap = ref({})
+const goodSupplierMap = ref({})
+const suppliers = ref([])
+const supplierFilter = ref(null)
 
 function fileName(name) {
   const ts = new Date().toISOString().replace(/[-:]/g,'').substring(0,15)
@@ -58,12 +67,17 @@ onMounted(async () => {
     if (sRes.code === 200 && sRes.data) shopName.value = sRes.data.shopName || '店铺'
   } catch {}
   try {
-    const [pRes, gRes] = await Promise.all([
+    const [pRes, gRes, supRes] = await Promise.all([
       request({ url: `/api/shops/${authStore.user.shopId}/purchases`, method: 'get' }),
-      request({ url: `/api/shops/${authStore.user.shopId}/goods`, method: 'get' })
+      request({ url: `/api/shops/${authStore.user.shopId}/goods`, method: 'get' }),
+      request({ url: `/api/shops/${authStore.user.shopId}/suppliers`, method: 'get' })
     ])
+    if (supRes.code === 200) suppliers.value = supRes.data || []
     if (gRes.code === 200) {
-      (gRes.data || []).forEach(g => { goodMap.value[g.id] = g.name || `货物#${g.id}` })
+      (gRes.data || []).forEach(g => {
+        goodMap.value[g.id] = g.name || `货物#${g.id}`
+        goodSupplierMap.value[g.id] = g.supplierId
+      })
     }
     if (pRes.code === 200) {
       list.value = (pRes.data || []).map(p => ({ ...p, goodName: goodMap.value[p.goodId] || `ID:${p.goodId}` }))
@@ -78,6 +92,9 @@ function filterData() {
   if (dateRange.value) {
     const [s, e] = dateRange.value
     arr = arr.filter(p => p.purchaseDate >= s && p.purchaseDate <= e)
+  }
+  if (supplierFilter.value) {
+    arr = arr.filter(p => goodSupplierMap.value[p.goodId] === supplierFilter.value)
   }
   const kw = keyword.value.toLowerCase()
   if (kw) arr = arr.filter(p => (p.goodName || '').toLowerCase().includes(kw))
@@ -96,7 +113,11 @@ function exportAll() {
 
 <style scoped>
 .xp { padding: 1.5rem 2.5rem; display: flex; flex-direction: column; align-items: center; }
-.xp-card { width: fit-content; margin: 0 auto; }
+.xp-hd { text-align: center; }
+.xp-card { width: fit-content !important; max-width: 100%; margin: 0 auto; border: 1px solid #e2e8f0 !important; border-radius: 0.875rem !important; }
+.xp-label { font-size: 0.8rem; color: #64748b; white-space: nowrap; }
+.xp-card :deep(.el-card__body) { display: flex; flex-direction: column; align-items: center; }
+.xp-card :deep(.el-table) { width: auto !important; }
 .xp :deep(.el-table th) { text-align: center; }
 .xp :deep(.el-table td) { text-align: center; }
 .xp :deep(.el-table .el-table__cell[class*="right"]) { text-align: right; }

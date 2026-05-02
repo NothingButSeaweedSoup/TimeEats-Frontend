@@ -4,6 +4,7 @@
     <el-card shadow="never" class="xp-card">
       <div class="xp-bar">
         <div class="flex gap-2 items-center">
+          <span class="xp-label">月份</span>
           <el-date-picker v-model="dateRange" type="monthrange" range-separator="~" start-placeholder="开始月份" end-placeholder="结束月份" format="YYYY-MM" value-format="YYYY-MM" @change="loadData" />
         </div>
         <div class="xp-acts">
@@ -97,7 +98,11 @@ function exportAll() {
 
 <style scoped>
 .xp { padding: 1.5rem 2.5rem; display: flex; flex-direction: column; align-items: center; }
-.xp-card { width: fit-content; margin: 0 auto; }
+.xp-hd { text-align: center; }
+.xp-card { width: fit-content !important; max-width: 100%; margin: 0 auto; border: 1px solid #e2e8f0 !important; border-radius: 0.875rem !important; }
+.xp-label { font-size: 0.8rem; color: #64748b; white-space: nowrap; }
+.xp-card :deep(.el-card__body) { display: flex; flex-direction: column; align-items: center; }
+.xp-card :deep(.el-table) { width: auto !important; }
 .xp :deep(.el-table th) { text-align: center; }
 .xp :deep(.el-table td) { text-align: center; }
 .xp :deep(.el-table .el-table__cell[class*="right"]) { text-align: right; }

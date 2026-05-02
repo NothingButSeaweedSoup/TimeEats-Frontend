@@ -4,7 +4,14 @@
     <el-card shadow="never" class="xp-card">
       <div class="xp-bar">
         <div class="flex gap-2 items-center">
+          <span class="xp-label">日期</span>
           <el-date-picker v-model="dateRange" type="daterange" range-separator="~" start-placeholder="开始" end-placeholder="结束" format="YYYY-MM-DD" value-format="YYYY-MM-DD" @change="loadData" />
+          <span class="xp-label">结余</span>
+          <el-select v-model="balanceFilter" placeholder="全部" clearable style="width:100px" @change="filterData">
+            <el-option label="全部" :value="null" />
+            <el-option label="盈余" value="profit" />
+            <el-option label="亏损" value="loss" />
+          </el-select>
         </div>
         <div class="xp-acts">
           <el-button type="primary" :disabled="selected.length === 0" @click="exportSelected">导出选中 ({{ selected.length }})</el-button>
@@ -50,6 +57,14 @@ const list = ref([])
 const displayList = ref([])
 const selected = ref([])
 const dateRange = ref(null)
+const balanceFilter = ref(null)
+
+function filterData() {
+  let arr = list.value
+  if (balanceFilter.value === 'profit') arr = arr.filter(s => (s.balance || 0) >= 0)
+  else if (balanceFilter.value === 'loss') arr = arr.filter(s => (s.balance || 0) < 0)
+  displayList.value = arr
+}
 
 function fileName(name) {
   const ts = new Date().toISOString().replace(/[-:]/g,'').substring(0,15)
@@ -73,8 +88,8 @@ async function loadData() {
   loading.value = true
   try {
     const [s, e] = dateRange.value
-    const res = await request({ url: `/api/shops/${authStore.user.shopId}/daily-sales`, method: 'get', params: { startDate: s, endDate: e } })
-    if (res.code === 200) { list.value = res.data || []; displayList.value = list.value }
+    const res = await request({ url: `/api/shops/${authStore.user.shopId}/daily-sales`, method: 'get', params: { start: s, end: e } })
+    if (res.code === 200) { list.value = res.data || []; filterData() }
   } catch (e) { ElMessage.error('加载失败') }
   finally { loading.value = false }
 }
@@ -91,7 +106,11 @@ function exportAll() {
 
 <style scoped>
 .xp { padding: 1.5rem 2.5rem; display: flex; flex-direction: column; align-items: center; }
-.xp-card { width: fit-content; margin: 0 auto; }
+.xp-hd { text-align: center; }
+.xp-card { width: fit-content !important; max-width: 100%; margin: 0 auto; border: 1px solid #e2e8f0 !important; border-radius: 0.875rem !important; }
+.xp-label { font-size: 0.8rem; color: #64748b; white-space: nowrap; }
+.xp-card :deep(.el-card__body) { display: flex; flex-direction: column; align-items: center; }
+.xp-card :deep(.el-table) { width: auto !important; }
 .xp :deep(.el-table th) { text-align: center; }
 .xp :deep(.el-table td) { text-align: center; }
 .xp :deep(.el-table .el-table__cell[class*="right"]) { text-align: right; }

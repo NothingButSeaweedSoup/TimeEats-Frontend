@@ -86,7 +86,7 @@ async function loadData() {
 
     const [expRes, salesRes] = await Promise.all([
       getMonthlyExpenses(shopId, { startMonth: ymStart, endMonth: ymEnd }),
-      getDailySales(shopId, { startDate: ymStart, endDate: ymEnd })
+      getDailySales(shopId, { start: ymStart, end: ymEnd })
     ])
 
     const expenses = Array.isArray(expRes.data) ? expRes.data : []
