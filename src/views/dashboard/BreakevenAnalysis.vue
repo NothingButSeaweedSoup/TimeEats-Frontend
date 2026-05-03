@@ -85,7 +85,7 @@ async function loadData() {
     const [ymStart, ymEnd] = monthRange(selectedMonth.value)
 
     const [expRes, salesRes] = await Promise.all([
-      getMonthlyExpenses(shopId, { startMonth: ymStart, endMonth: ymEnd }),
+      getMonthlyExpenses(shopId, { start: selectedMonth.value, end: selectedMonth.value }),
       getDailySales(shopId, { start: ymStart, end: ymEnd })
     ])
 
@@ -93,7 +93,7 @@ async function loadData() {
     const sales = Array.isArray(salesRes.data) ? salesRes.data : []
 
     const totalFixedExpense = expenses.reduce((sum, e) => sum + (e.totalExpense || 0), 0)
-    const totalPurchaseExpense = sales.reduce((sum, s) => sum + (s.totalExpenditure || 0), 0)
+    const totalPurchaseExpense = sales.reduce((sum, s) => sum + (s.totalExpenditure || s.expenditure || 0), 0)
     const totalExpense = totalFixedExpense + totalPurchaseExpense
     const daysInMonth = daysIn(selectedMonth.value)
     const dailyBreakeven = daysInMonth > 0 ? (totalExpense / daysInMonth) : 0

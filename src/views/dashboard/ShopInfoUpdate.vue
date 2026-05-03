@@ -22,10 +22,6 @@
           <MapPicker :initial-location="initialLocation" @location-selected="handleLocationSelected" />
         </el-form-item>
 
-        <el-form-item label="地址补充说明">
-          <el-input v-model="form.address" placeholder="如门牌号、楼层等详细信息" size="large" />
-        </el-form-item>
-
         <el-form-item>
           <el-button
             type="primary" size="large" style="width:100%;background:linear-gradient(135deg,#0891b2,#06b6d4);border:none"
@@ -58,7 +54,7 @@ const initialLocation = ref(null)
 const form = reactive({
   shopName: '', contactPerson: '',
   province: '', city: '', district: '',
-  detailAddress: '', address: '',
+  detailAddress: '',
   longitude: null, latitude: null
 })
 
@@ -82,7 +78,7 @@ const loadShopInfo = async () => {
     const result = await getShopDetail(authStore.user.shopId)
     if (result.code === 200) {
       const s = result.data
-      Object.assign(form, { shopName: s.shopName || '', contactPerson: s.contactPerson || '', province: s.province || '', city: s.city || '', district: s.district || '', detailAddress: s.detailAddress || '', address: s.address || '', longitude: s.longitude, latitude: s.latitude })
+      Object.assign(form, { shopName: s.shopName || '', contactPerson: s.contactPerson || '', province: s.province || '', city: s.city || '', district: s.district || '', detailAddress: s.detailAddress || '', longitude: s.longitude, latitude: s.latitude })
       if (s.longitude && s.latitude) initialLocation.value = { longitude: s.longitude, latitude: s.latitude, address: `${s.province}${s.city}${s.district}${s.detailAddress}` }
     }
   } catch (e) { ElMessage.error('加载失败') }

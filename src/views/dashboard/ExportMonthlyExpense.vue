@@ -80,7 +80,7 @@ async function loadData() {
   loading.value = true
   try {
     const [s, e] = dateRange.value
-    const res = await request({ url: `/api/shops/${authStore.user.shopId}/monthly-expenses`, method: 'get', params: { startMonth: s + '-01', endMonth: e + '-01' } })
+    const res = await request({ url: `/api/shops/${authStore.user.shopId}/monthly-expenses`, method: 'get', params: { start: s, end: e } })
     if (res.code === 200) { list.value = res.data || []; displayList.value = list.value }
   } catch (e) { ElMessage.error('加载失败') }
   finally { loading.value = false }

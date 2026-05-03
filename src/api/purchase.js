@@ -18,6 +18,9 @@ export const createPurchaseBatch = (shopId, data) =>
 export const updatePurchase = (shopId, id, data) =>
     request.put(`/api/shops/${shopId}/purchases/${id}`, data)
 
+export const getLatestPrice = (shopId, goodId) =>
+    request.get(`/api/shops/${shopId}/purchases/by-good/${goodId}/latest-price`)
+
 export const deletePurchase = (shopId, id) =>
     request.delete(`/api/shops/${shopId}/purchases/${id}`)
 

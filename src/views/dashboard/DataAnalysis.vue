@@ -240,7 +240,7 @@ const pollStatus = async (tab) => {
     task.status = d.status
     task.position = d.position ?? 0
 
-    if (d.status === 'COMPLETED') {
+    if (d.status === 'DONE') {
       stopPolling(tab)
       results.value[tab] = d.result
       clearTaskCache(tab)

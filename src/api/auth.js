@@ -54,3 +54,42 @@ export function logout() {
         method: 'post'
     })
 }
+
+/**
+ * 修改密码
+ * @param {Object} data - { oldPassword, newPassword }
+ * @returns {Promise}
+ */
+export function changePassword(data) {
+    return request({
+        url: '/api/auth/password',
+        method: 'put',
+        data
+    })
+}
+
+/**
+ * 重置密码
+ * @param {Object} data - { phone, newPassword }
+ * @returns {Promise}
+ */
+export function resetPassword(data) {
+    return request({
+        url: '/api/auth/reset-password',
+        method: 'post',
+        data
+    })
+}
+
+/**
+ * 用户加入店铺
+ * @param {Object} data - { shopId, shopPhone }
+ * @returns {Promise}
+ */
+export function joinShop(data) {
+    return request({
+        url: '/api/auth/join-shop',
+        method: 'post',
+        data
+    })
+}

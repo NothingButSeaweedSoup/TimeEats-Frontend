@@ -356,7 +356,7 @@ import { getGoods } from '../../api/goods'
 import {
   getPurchases, getPurchasesByDate, getPurchasesByGood,
   createPurchase, createPurchaseBatch, updatePurchase, deletePurchase,
-  downloadPurchaseTemplate, importPurchaseExcel
+  downloadPurchaseTemplate, importPurchaseExcel, getLatestPrice
 } from '../../api/purchase'
 import request from '../../utils/request'
 import AiLoading from '../../components/common/AiLoading.vue'
@@ -443,10 +443,9 @@ const handleClearFilter = () => {
 // 查询某货物上次单价
 const getLastPrice = async (goodId) => {
   try {
-    const result = await getPurchasesByGood(authStore.user.shopId, goodId)
-    if (result.code === 200 && result.data?.length) {
-      const sorted = [...result.data].sort((a, b) => new Date(b.purchaseDate) - new Date(a.purchaseDate))
-      return sorted[0].perPrice
+    const result = await getLatestPrice(authStore.user.shopId, goodId)
+    if (result.code === 200 && result.data != null) {
+      return result.data
     }
   } catch {}
   return 10

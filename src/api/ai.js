@@ -4,15 +4,15 @@ const BASE = 'http://localhost:8081'
 
 // ==================== Session CRUD ====================
 
-export async function createSession(userId, shopId) {
-    const params = { userId }
-    if (shopId) params.shopId = shopId
-    const res = await request({ url: '/api/ai/session', method: 'post', params })
+export async function createSession(shopId) {
+    const data = {}
+    if (shopId) data.shopId = shopId
+    const res = await request({ url: '/api/ai/session', method: 'post', data })
     return res.data // Result<String> → string
 }
 
-export async function listSessions(userId) {
-    const res = await request({ url: '/api/ai/sessions', method: 'get', params: { userId } })
+export async function listSessions() {
+    const res = await request({ url: '/api/ai/sessions', method: 'get' })
     return res.data // Result<List<AiChatSession>> → array
 }
 
@@ -36,10 +36,9 @@ export async function listModels() {
 // ==================== SSE Streaming ====================
 
 /**
- * SSE 流式对话
+ * SSE 流式对话（userId 由后端从 JWT Token 中提取，无需传递）
  * @param {Object} opts
  * @param {string} opts.message   用户消息
- * @param {number} opts.userId    用户ID
  * @param {string} opts.sessionId 会话ID
  * @param {string} opts.modelKey  模型key（可选）
  * @param {number} opts.shopId    店铺ID（可选）
@@ -48,19 +47,23 @@ export async function listModels() {
  * @param {Function} opts.onError  错误回调 (error: string) => void
  * @returns {{ abort: () => void }}
  */
-export function chatStream({ message, userId, sessionId, modelKey, shopId, onDelta, onDone, onError }) {
+export function chatStream({ message, sessionId, modelKey, shopId, onDelta, onDone, onError }) {
     const abortController = new AbortController()
-    const params = new URLSearchParams({ message, userId })
+    const params = new URLSearchParams({ message })
     if (sessionId) params.set('sessionId', sessionId)
     if (modelKey) params.set('modelKey', modelKey)
     if (shopId) params.set('shopId', shopId)
 
     const url = `${BASE}/api/ai/chat/stream?${params}`
+    const token = localStorage.getItem('token')
 
     let fullText = ''
     let buffer = ''
 
-    fetch(url, { signal: abortController.signal })
+    fetch(url, {
+        signal: abortController.signal,
+        headers: { Authorization: `Bearer ${token}` }
+    })
         .then(async (response) => {
             if (!response.ok) {
                 onError(`HTTP ${response.status}`)
@@ -100,7 +103,7 @@ export function chatStream({ message, userId, sessionId, modelKey, shopId, onDel
                     }
                 }
             }
-            // 处理残留 buffer（可能包含完整的 SSE 事件）
+            // 处理残留 buffer
             if (buffer.trim()) {
                 const part = buffer.trim()
                 let eventType = ''
@@ -121,12 +124,11 @@ export function chatStream({ message, userId, sessionId, modelKey, shopId, onDel
                 } else if (eventType === 'error') {
                     onError(data)
                 } else if (data) {
-                    // 无事件类型的残留数据，视为 delta
                     fullText += data
                     onDelta(fullText)
                 }
             }
-            // 安全兜底：流结束后如果没收到 message.done，强制结束
+            // 安全兜底
             onDone(fullText)
         })
         .catch((err) => {

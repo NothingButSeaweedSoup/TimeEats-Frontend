@@ -146,7 +146,6 @@ import { useAuthStore } from '../../stores/auth'
 import { createSession, listSessions, getSessionMessages, deleteSession, listModels, chatStream } from '../../api/ai'
 
 const authStore = useAuthStore()
-const userId = computed(() => authStore.user?.id)
 const shopId = computed(() => authStore.user?.shopId)
 
 const sessions = ref([])
@@ -229,7 +228,7 @@ function renderMarkdown(text) {
 
 async function loadSessions() {
   try {
-    const list = await listSessions(userId.value)
+    const list = await listSessions()
     sessions.value = (list || []).sort((a, b) => {
       const da = new Date(a.updatedAt || a.createdAt || 0)
       const db = new Date(b.updatedAt || b.createdAt || 0)
@@ -310,7 +309,7 @@ async function handleSend() {
   // 无会话时自动创建
   if (!activeSessionId.value) {
     try {
-      const sid = await createSession(userId.value, shopId.value)
+      const sid = await createSession(shopId.value)
       activeSessionId.value = sid
       sessions.value.unshift({
         sessionId: sid,
@@ -335,7 +334,6 @@ async function handleSend() {
 
   streamAbort = chatStream({
     message: text,
-    userId: userId.value,
     sessionId: activeSessionId.value,
     modelKey: selectedModelKey.value,
     shopId: shopId.value,
@@ -388,7 +386,7 @@ async function scrollToBottom() {
 }
 
 onMounted(async () => {
-  if (!userId.value) return
+  if (!authStore.isAuthenticated) return
   await Promise.all([loadSessions(), loadModelList()])
   if (sessions.value.length) {
     activeSessionId.value = sessions.value[0].sessionId

@@ -1,7 +1,7 @@
 import request from '../utils/request'
 
 /**
- * 创建店铺
+ * 创建店铺（address 后端自动生成，经纬度通过 PUT /api/shops/{id}/location 单独设置）
  * @param {Object} data - 店铺数据
  * @param {string} data.shopName - 店铺名称
  * @param {string} data.contactPerson - 联系人
@@ -9,9 +9,6 @@ import request from '../utils/request'
  * @param {string} data.city - 城市
  * @param {string} data.district - 区域
  * @param {string} data.detailAddress - 详细地址
- * @param {string} data.address - 地址补充说明（如门牌号、楼层等）
- * @param {number} data.longitude - 经度
- * @param {number} data.latitude - 纬度
  * @returns {Promise}
  */
 export function createShop(data) {
@@ -52,7 +49,6 @@ export function getShopDetail(shopId) {
  * @returns {Promise}
  */
 export function updateShop(shopId, data) {
-    // 先更新基本信息
     return request({
         url: `/api/shops/${shopId}`,
         method: 'put',
@@ -62,8 +58,7 @@ export function updateShop(shopId, data) {
             province: data.province,
             city: data.city,
             district: data.district,
-            detailAddress: data.detailAddress,
-            address: data.address
+            detailAddress: data.detailAddress
         }
     }).then(async (result) => {
         // 如果有经纬度，再更新位置
@@ -92,5 +87,29 @@ export function updateUserShop(shopId, shopPhone) {
         url: '/api/auth/join-shop',
         method: 'post',
         data: { shopId, shopPhone }
+    })
+}
+
+/**
+ * 获取店铺所有员工
+ * @param {number} shopId - 店铺ID
+ * @returns {Promise}
+ */
+export function getShopEmployees(shopId) {
+    return request({
+        url: `/api/shops/${shopId}/employees`,
+        method: 'get'
+    })
+}
+
+/**
+ * 删除店铺
+ * @param {number} shopId - 店铺ID
+ * @returns {Promise}
+ */
+export function deleteShop(shopId) {
+    return request({
+        url: `/api/shops/${shopId}`,
+        method: 'delete'
     })
 }

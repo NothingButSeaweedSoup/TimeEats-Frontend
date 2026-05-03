@@ -66,7 +66,7 @@ request.interceptors.response.use(
                     return Promise.reject(new Error(message || '数据冲突'))
 
                 case 500:
-                    return Promise.reject(new Error('服务器错误，请稍后重试'))
+                    return Promise.reject(new Error(message || '服务器错误，请稍后重试'))
 
                 default:
                     return Promise.reject(new Error(message || '请求失败'))

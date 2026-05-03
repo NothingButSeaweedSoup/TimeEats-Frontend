@@ -30,8 +30,8 @@
         <el-table-column prop="totalIncome" label="总收入" width="110" align="right">
           <template #default="{ row }"><b>¥{{ Number(row.totalIncome || 0).toFixed(2) }}</b></template>
         </el-table-column>
-        <el-table-column prop="totalExpenditure" label="总支出" width="110" align="right">
-          <template #default="{ row }">¥{{ Number(row.totalExpenditure || 0).toFixed(2) }}</template>
+        <el-table-column label="总支出" width="110" align="right">
+          <template #default="{ row }">¥{{ Number(row.totalExpenditure || row.expenditure || 0).toFixed(2) }}</template>
         </el-table-column>
         <el-table-column prop="balance" label="结余" width="100" align="right">
           <template #default="{ row }">
@@ -96,11 +96,11 @@ async function loadData() {
 function onSelect(rows) { selected.value = rows }
 function exportSelected() {
   const fn = fileName('日销数据')
-  downloadExcel(selected.value.map(s => ({ 日期: s.salesDate, 现金: s.cash, 线上: s.onlinePayment, 总收入: s.totalIncome, 总支出: s.totalExpenditure, 结余: s.balance })), fn); logExport(authStore.user.shopId, '导出日销数据')
+  downloadExcel(selected.value.map(s => ({ 日期: s.salesDate, 现金: s.cash, 线上: s.onlinePayment, 总收入: s.totalIncome, 总支出: (s.totalExpenditure || s.expenditure), 结余: s.balance })), fn); logExport(authStore.user.shopId, '导出日销数据')
 }
 function exportAll() {
   const fn = fileName('日销数据')
-  downloadExcel(displayList.value.map(s => ({ 日期: s.salesDate, 现金: s.cash, 线上: s.onlinePayment, 总收入: s.totalIncome, 总支出: s.totalExpenditure, 结余: s.balance })), fn); logExport(authStore.user.shopId, '导出全部日销数据')
+  downloadExcel(displayList.value.map(s => ({ 日期: s.salesDate, 现金: s.cash, 线上: s.onlinePayment, 总收入: s.totalIncome, 总支出: (s.totalExpenditure || s.expenditure), 结余: s.balance })), fn); logExport(authStore.user.shopId, '导出全部日销数据')
 }
 </script>
 

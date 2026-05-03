@@ -39,7 +39,7 @@ async function submit() {
   if (form.newPassword !== form.confirmPassword) { ElMessage.warning('两次输入不一致'); return }
   loading.value = true
   try {
-    const res = await request({ url: '/api/user/password', method: 'put', data: form })
+    const res = await request({ url: '/api/auth/password', method: 'put', data: { oldPassword: form.oldPassword, newPassword: form.newPassword } })
     if (res.code === 200) {
       ElMessage.success('密码已修改，请重新登录')
       localStorage.removeItem('token')

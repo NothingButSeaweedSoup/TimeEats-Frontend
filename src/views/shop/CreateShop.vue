@@ -49,10 +49,6 @@
               <el-input v-model="form.detailAddress" placeholder="从地图选择后自动填充，可手动修改" @blur="validateDetailAddress" />
             </el-form-item>
 
-            <el-form-item label="地址补充说明" :error="errors.address">
-              <el-input v-model="form.address" placeholder="如：3楼302室、靠近地铁站等" @blur="validateAddress" />
-            </el-form-item>
-
             <div v-if="form.longitude && form.latitude" class="coords-box">
               <span>经度：{{ form.longitude }}</span>
               <span>纬度：{{ form.latitude }}</span>
@@ -85,18 +81,19 @@ import { useAuthStore } from '../../stores/auth'
 import MapPicker from '../../components/common/MapPicker.vue'
 import { getRequiredError } from '../../utils/validators'
 import { createShop } from '../../api/shop'
+import request from '../../utils/request'
 
 const router = useRouter()
 const authStore = useAuthStore()
 
 const form = reactive({
   shopName: '', contactPerson: '',
-  province: '', city: '', district: '', detailAddress: '', address: '',
+  province: '', city: '', district: '', detailAddress: '',
   longitude: null, latitude: null
 })
 const errors = reactive({
   shopName: '', contactPerson: '', province: '', city: '',
-  district: '', detailAddress: '', address: ''
+  district: '', detailAddress: ''
 })
 const loading = ref(false)
 const mapLocation = ref({ lng: 116.397428, lat: 39.90923 })
@@ -138,12 +135,10 @@ const validateProvince    = () => { errors.province    = form.province    && for
 const validateCity        = () => { errors.city        = form.city        && form.city.length        > 30 ? '城市名称长度不能超过30位' : '' }
 const validateDistrict    = () => { errors.district    = form.district    && form.district.length    > 30 ? '区域名称长度不能超过30位' : '' }
 const validateDetailAddress = () => { errors.detailAddress = form.detailAddress && form.detailAddress.length > 100 ? '详细地址长度不能超过100位' : '' }
-const validateAddress     = () => { errors.address     = form.address     && form.address.length     > 200 ? '地址补充说明长度不能超过200位' : '' }
-
 const handleSubmit = async () => {
   validateShopName(); validateContactPerson()
   validateProvince(); validateCity(); validateDistrict()
-  validateDetailAddress(); validateAddress()
+  validateDetailAddress()
   if (!form.longitude || !form.latitude) { ElMessage.warning('请在地图上选择店铺位置'); return }
   if (errors.shopName || errors.contactPerson) return
 
@@ -152,11 +147,17 @@ const handleSubmit = async () => {
     const result = await createShop({
       shopName: form.shopName, contactPerson: form.contactPerson,
       province: form.province || null, city: form.city || null,
-      district: form.district || null, detailAddress: form.detailAddress || null,
-      address: form.address || null, longitude: form.longitude, latitude: form.latitude
+      district: form.district || null, detailAddress: form.detailAddress || null
     })
     if (result.code === 200) {
-      authStore.updateUser({ shopId: result.data.id })
+      const shopId = result.data.id
+      // 通过单独的接口更新店铺位置
+      if (form.longitude && form.latitude) {
+        try {
+          await request({ url: `/api/shops/${shopId}/location`, method: 'put', data: { longitude: form.longitude, latitude: form.latitude } })
+        } catch {}
+      }
+      authStore.updateUser({ shopId })
       ElMessage.success('商铺创建成功')
       setTimeout(() => router.push('/dashboard'), 800)
     } else ElMessage.error(result.message || '创建商铺失败')

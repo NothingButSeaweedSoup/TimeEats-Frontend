@@ -14,3 +14,6 @@ export const updateMonthlyExpense = (shopId, month, data) =>
 
 export const deleteMonthlyExpense = (shopId, month) =>
     request.delete(`/api/shops/${shopId}/monthly-expenses/${month}`)
+
+export const getMonthlyExpenseStats = (shopId, params) =>
+    request.get(`/api/shops/${shopId}/monthly-expenses/stats`, { params })
