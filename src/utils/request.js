@@ -51,8 +51,14 @@ request.interceptors.response.use(
 
             switch (status) {
                 case 401:
-                    // Token过期或无效，清除token并跳转到登录页
-                    authStore.logout()
+                    // Token过期或无效，清除本地状态并跳转到登录页
+                    // 不调用 authStore.logout() 避免触发API请求造成死循环
+                    if (authStore.token) {
+                        authStore.token = null
+                        authStore.user = null
+                        localStorage.removeItem('token')
+                        localStorage.removeItem('user')
+                    }
                     router.push('/login')
                     return Promise.reject(new Error('登录已过期，请重新登录'))
 

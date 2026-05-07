@@ -69,8 +69,12 @@ export function autoValidateToken() {
     if (!token) return false
 
     if (!validateToken(token)) {
-        console.warn('Token is invalid or expired, logging out...')
-        authStore.logout()
+        console.warn('Token is invalid or expired, clearing local state...')
+        // 直接清理本地状态，不发起API请求（Token已过期，API会返回401导致死循环）
+        authStore.token = null
+        authStore.user = null
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
         router.push('/login')
         return false
     }
