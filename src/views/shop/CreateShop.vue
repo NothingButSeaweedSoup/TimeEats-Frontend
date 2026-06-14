@@ -64,7 +64,7 @@
         <el-card shadow="never" class="shell-card">
           <p class="card-title">选择位置</p>
           <div class="map-container">
-            <MapPicker v-model="mapLocation" @addressChange="handleAddressChange" />
+            <MapPicker v-model="mapLocation" @location-selected="handleLocationSelected" />
           </div>
         </el-card>
 
@@ -98,14 +98,13 @@ const errors = reactive({
 const loading = ref(false)
 const mapLocation = ref({ lng: 116.397428, lat: 39.90923 })
 
-const handleAddressChange = ({ address, location }) => {
-  const parts = parseAddress(address)
-  form.province = parts.province
-  form.city = parts.city
-  form.district = parts.district
-  form.detailAddress = address
-  form.longitude = location.lng
-  form.latitude = location.lat
+const handleLocationSelected = ({ province, city, district, detailAddress, longitude, latitude }) => {
+  form.province = province || ''
+  form.city = city || ''
+  form.district = district || ''
+  form.detailAddress = detailAddress || ''
+  form.longitude = longitude
+  form.latitude = latitude
 }
 
 const parseAddress = (address) => {
