@@ -63,6 +63,12 @@
           立即注册
         </el-button>
       </p>
+
+      <p style="text-align:center;margin-top:0.5rem;font-size:0.85rem;color:#94a3b8">
+        <el-button link @click="router.push('/admin/login')" style="color:#94a3b8;font-size:0.85rem;padding:0">
+          管理员登录
+        </el-button>
+      </p>
     </div>
 
   </div>

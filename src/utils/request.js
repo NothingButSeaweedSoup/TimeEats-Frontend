@@ -17,10 +17,12 @@ const request = axios.create({
 // 请求拦截器
 request.interceptors.request.use(
     (config) => {
-        const authStore = useAuthStore()
-        // 如果有token，添加到请求头
-        if (authStore.token) {
-            config.headers.Authorization = `Bearer ${authStore.token}`
+        // 如果调用方已设置 Authorization（如管理员请求），不覆盖
+        if (!config.headers.Authorization) {
+            const authStore = useAuthStore()
+            if (authStore.token) {
+                config.headers.Authorization = `Bearer ${authStore.token}`
+            }
         }
         return config
     },

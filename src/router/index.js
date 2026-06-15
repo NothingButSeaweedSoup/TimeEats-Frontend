@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
+import { useAdminAuthStore } from '../stores/adminAuth'
 import { autoValidateToken } from '../utils/tokenValidator'
 
 const routes = [
@@ -204,6 +205,54 @@ const routes = [
         ]
     },
     {
+        path: '/admin/login',
+        name: 'AdminLogin',
+        component: () => import('../views/admin/AdminLogin.vue'),
+        meta: { requiresAuth: false }
+    },
+    {
+        path: '/admin',
+        name: 'AdminDashboard',
+        component: () => import('../views/admin/AdminDashboard.vue'),
+        meta: { requiresAdmin: true },
+        children: [
+            {
+                path: '',
+                redirect: '/admin/dashboard'
+            },
+            {
+                path: 'dashboard',
+                name: 'AdminHome',
+                component: () => import('../views/admin/AdminHome.vue')
+            },
+            {
+                path: 'shops',
+                name: 'AdminShops',
+                component: () => import('../views/admin/AdminShops.vue')
+            },
+            {
+                path: 'shops/:shopId',
+                name: 'AdminShopDetail',
+                component: () => import('../views/admin/AdminShopDetail.vue')
+            },
+            {
+                path: 'users',
+                name: 'AdminUsers',
+                component: () => import('../views/admin/AdminUsers.vue')
+            },
+            {
+                path: 'admins',
+                name: 'AdminAdmins',
+                component: () => import('../views/admin/AdminAdmins.vue')
+            },
+            {
+                path: 'config',
+                name: 'AdminConfig',
+                component: () => import('../views/admin/AdminConfig.vue')
+            }
+        ]
+    },
+    {
         path: '/:pathMatch(.*)*',
         redirect: '/'
     }
@@ -217,60 +266,65 @@ const router = createRouter({
 // 路由守卫
 router.beforeEach((to, from, next) => {
     const authStore = useAuthStore()
+    const adminAuthStore = useAdminAuthStore()
 
     // 页面加载时恢复认证状态
     if (!authStore.isAuthenticated) {
         authStore.loadUserFromStorage()
     }
+    if (!adminAuthStore.isAuthenticated) {
+        adminAuthStore.loadFromStorage()
+    }
+
+    // 管理员路由处理
+    if (to.path.startsWith('/admin')) {
+        // 管理员登录页
+        if (to.path === '/admin/login') {
+            if (adminAuthStore.isAuthenticated) {
+                return next('/admin/dashboard')
+            }
+            return next()
+        }
+        // 需要管理员权限
+        if (to.meta.requiresAdmin && !adminAuthStore.isAuthenticated) {
+            return next('/admin/login')
+        }
+        return next()
+    }
 
     // 自动验证Token有效性（如果已登录）
     if (authStore.isAuthenticated) {
         const isValid = autoValidateToken()
-        // 如果Token无效，autoValidateToken会自动logout并跳转到登录页
         if (!isValid) {
-            // Token已失效，停止后续路由逻辑
             return
         }
     }
 
     // 检查路由是否需要认证
     if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-        // 需要认证但未登录，重定向到登录页
         next('/login')
     } else if (to.meta.requiresOwner && !authStore.isOwner) {
-        // 需要店主权限但不是店主，重定向到仪表板
         next('/dashboard')
     } else if ((to.path === '/login' || to.path === '/register') && authStore.isAuthenticated) {
-        // 已登录用户访问登录/注册页，根据用户状态重定向
         if (authStore.user?.shopId) {
-            // 已有店铺，跳转到仪表板
             next('/dashboard')
         } else if (authStore.isOwner) {
-            // 店主无店铺，跳转到创建商铺页
             next('/create-shop')
         } else {
-            // 员工无店铺，跳转到添加商铺页
             next('/add-shop')
         }
     } else if (to.path === '/create-shop' && !authStore.isOwner) {
-        // 非店主访问创建商铺页，重定向到添加商铺页
         next('/add-shop')
     } else if (to.path === '/create-shop' && authStore.user?.shopId) {
-        // 已有店铺的店主访问创建商铺页，重定向到仪表板
         next('/dashboard')
     } else if (to.path === '/add-shop' && authStore.isOwner) {
-        // 店主访问添加商铺页，重定向到创建商铺页
         next('/create-shop')
     } else if (to.path === '/add-shop' && authStore.user?.shopId) {
-        // 已有店铺的用户访问添加商铺页，重定向到仪表板
         next('/dashboard')
     } else if (to.path === '/dashboard' && authStore.isAuthenticated && !authStore.user?.shopId) {
-        // 已登录但无店铺的用户访问仪表板
         if (authStore.isOwner) {
-            // 店主重定向到创建商铺页
             next('/create-shop')
         } else {
-            // 员工重定向到添加商铺页
             next('/add-shop')
         }
     } else {
